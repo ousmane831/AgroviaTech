@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Mic, MicOff, Play, Pause, Send, X, Volume2, Bot, User, Sparkles } from 'lucide-react';
 import { alertes, predictions, parcelles } from '@/data/mockData';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface VoiceMessage {
   transcript: string;
@@ -16,7 +17,38 @@ interface ChatMessage {
   timestamp: Date;
 }
 
+interface SpeechRecognitionResult {
+  0: { transcript: string };
+  isFinal: boolean;
+}
+
+interface SpeechRecognitionEvent {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResult>;
+}
+
+interface SpeechRecognitionErrorEvent {
+  error: string;
+}
+
+interface SpeechRecognition {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  stop: () => void;
+  start: () => void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognition;
+type SpeechRecognitionWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
+
 export function DashboardVoiceAssistant() {
+  const { language, t, formatDate, formatNumber } = useI18n();
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showPanel, setShowPanel] = useState(false);
@@ -27,7 +59,7 @@ export function DashboardVoiceAssistant() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -39,23 +71,23 @@ export function DashboardVoiceAssistant() {
 
   useEffect(() => {
     // Vérifier la prise en charge des APIs
-    const hasSpeechRecognition = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
+    const speechWindow = window as SpeechRecognitionWindow;
+    const SpeechRecognition = speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition;
     const hasMediaRecorder = 'MediaRecorder' in window;
     
-    if (!hasSpeechRecognition || !hasMediaRecorder) {
+    if (!SpeechRecognition || !hasMediaRecorder) {
       setIsSupported(false);
       return;
     }
 
     // Initialiser la reconnaissance vocale
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     recognitionRef.current = new SpeechRecognition();
     
     recognitionRef.current.continuous = false;
     recognitionRef.current.interimResults = true;
-    recognitionRef.current.lang = 'fr-FR';
+    recognitionRef.current.lang = language === 'fr' ? 'fr-FR' : 'en-US';
 
-    recognitionRef.current.onresult = (event: any) => {
+    recognitionRef.current.onresult = (event) => {
       const current = event.resultIndex;
       const transcript = event.results[current][0].transcript;
       
@@ -64,10 +96,10 @@ export function DashboardVoiceAssistant() {
       }
     };
 
-    recognitionRef.current.onerror = (event: any) => {
+    recognitionRef.current.onerror = (event) => {
       console.error('Erreur de reconnaissance:', event.error);
       if (event.error === 'no-speech') {
-        setCurrentMessage(prev => prev ? { ...prev, transcript: "Aucun son détecté" } : null);
+        setCurrentMessage(prev => prev ? { ...prev, transcript: t("Aucun son détecté") } : null);
       }
     };
 
@@ -79,7 +111,7 @@ export function DashboardVoiceAssistant() {
         audioRef.current.pause();
       }
     };
-  }, [currentMessage]);
+  }, [currentMessage, language, t]);
 
   const startRecording = async () => {
     try {
@@ -207,43 +239,60 @@ export function DashboardVoiceAssistant() {
     if (lowerCommand.includes('alerte') || lowerCommand.includes('alert')) {
       const alertesActives = alertes.filter(a => a.statut === 'active');
       if (alertesActives.length > 0) {
-        return `Vous avez ${alertesActives.length} alerte${alertesActives.length > 1 ? 's' : ''} active${alertesActives.length > 1 ? 's' : ''}. La plus urgente concerne : ${alertesActives[0].message}`;
+        return language === 'fr'
+          ? `Vous avez ${alertesActives.length} alerte${alertesActives.length > 1 ? 's' : ''} active${alertesActives.length > 1 ? 's' : ''}. La plus urgente concerne : ${t(alertesActives[0].message)}`
+          : `You have ${alertesActives.length} active alert${alertesActives.length > 1 ? 's' : ''}. The most urgent is: ${t(alertesActives[0].message)}`;
       } else {
-        return "Aucune alerte active. Tout va bien dans votre exploitation !";
+        return t("Aucune alerte active. Tout va bien dans votre exploitation !");
       }
     }
     
     // Commandes pour les parcelles
-    if (lowerCommand.includes('parcelle') || lowerCommand.includes('champ')) {
-      return `Vous gérez actuellement ${parcelles.length} parcelles pour une surface totale de ${parcelles.reduce((acc, p) => acc + p.surface, 0).toFixed(1)} hectares.`;
+    if (lowerCommand.includes('parcelle') || lowerCommand.includes('champ') || lowerCommand.includes('plot') || lowerCommand.includes('field')) {
+      return language === 'fr'
+        ? `Vous gérez actuellement ${parcelles.length} parcelles pour une surface totale de ${formatNumber(parcelles.reduce((acc, p) => acc + p.surface, 0), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hectares.`
+        : `You currently manage ${parcelles.length} plots covering ${formatNumber(parcelles.reduce((acc, p) => acc + p.surface, 0), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hectares.`;
     }
     
     // Commandes pour les prédictions
-    if (lowerCommand.includes('prédiction') || lowerCommand.includes('prévision')) {
+    if (lowerCommand.includes('prédiction') || lowerCommand.includes('prévision') || lowerCommand.includes('prediction') || lowerCommand.includes('forecast')) {
       if (predictions.length > 0) {
-        return `J'ai analysé ${predictions.length} parcelles. La prochaine récolte est estimée à ${predictions[0].rendementPrevu} kg/ha pour la parcelle ${predictions[0].parcelleId}.`;
+        return language === 'fr'
+          ? `J'ai analysé ${predictions.length} parcelles. La prochaine récolte est estimée à ${predictions[0].rendementPrevu} kg/ha pour la parcelle ${predictions[0].parcelleId}.`
+          : `I analyzed ${predictions.length} plots. The next harvest is estimated at ${predictions[0].rendementPrevu} kg/ha for plot ${predictions[0].parcelleId}.`;
       } else {
         return "Aucune prédiction disponible actuellement.";
       }
     }
     
     // Commandes pour la météo
-    if (lowerCommand.includes('météo') || lowerCommand.includes('temps')) {
+    if (lowerCommand.includes('météo') || lowerCommand.includes('temps') || lowerCommand.includes('weather')) {
+      if (language === 'en') {
+        return 'The weather is favorable for your crops this week. Ideal temperatures and light rain are expected.';
+      }
       return "Le temps est favorable pour vos cultures cette semaine. Température idéale et légères pluies attendues.";
     }
     
     // Commande d'aide
     if (lowerCommand.includes('aide') || lowerCommand.includes('help')) {
+      if (language === 'en') {
+        return 'I can help with alerts, plots, predictions, and weather. Try asking me a question!';
+      }
       return "Je peux vous aider avec : alertes, parcelles, prédictions, météo. Essayez de me demander quelque chose !";
     }
     
     // Salutations
-    if (lowerCommand.includes('bonjour') || lowerCommand.includes('salut')) {
+    if (lowerCommand.includes('bonjour') || lowerCommand.includes('salut') || lowerCommand.includes('hello') || lowerCommand.includes('hi')) {
+      if (language === 'en') {
+        return 'Hello! How can I help you with your farm today?';
+      }
       return "Bonjour ! Comment puis-je vous aider avec votre exploitation agricole aujourd'hui ?";
     }
     
     // Réponse par défaut
-    return "Je n'ai pas parfaitement compris. Vous pouvez me demander des informations sur vos alertes, parcelles, prédictions ou la météo.";
+    return language === 'en'
+      ? 'I did not quite understand. Ask me about your alerts, plots, predictions, or the weather.'
+      : "Je n'ai pas parfaitement compris. Vous pouvez me demander des informations sur vos alertes, parcelles, prédictions ou la météo.";
   };
 
   const speak = (text: string) => {
@@ -251,7 +300,7 @@ export function DashboardVoiceAssistant() {
       window.speechSynthesis.cancel();
       
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'fr-FR';
+      utterance.lang = language === 'fr' ? 'fr-FR' : 'en-US';
       utterance.rate = 0.9;
       utterance.pitch = 1;
       utterance.volume = 1;
@@ -270,7 +319,7 @@ export function DashboardVoiceAssistant() {
       // Message de bienvenue
       const welcomeMessage: ChatMessage = {
         id: Date.now().toString(),
-        text: "Bonjour ! Je suis votre assistant agricole. Comment puis-je vous aider aujourd'hui ?",
+        text: t("Bonjour ! Je suis votre assistant agricole. Comment puis-je vous aider aujourd'hui ?"),
         type: 'assistant',
         timestamp: new Date()
       };
@@ -344,9 +393,9 @@ export function DashboardVoiceAssistant() {
                 <Bot className="h-4 w-4 md:h-5 md:w-5" />
               </div>
               <div>
-                <h3 className="font-semibold text-sm md:text-base">Assistant Agricole</h3>
+                <h3 className="font-semibold text-sm md:text-base">{t('Assistant Agricole')}</h3>
                 <p className="text-xs opacity-90">
-                  {isSpeaking ? "En train de parler..." : isProcessing ? "En réflexion..." : "En ligne"}
+                  {t(isSpeaking ? "En train de parler..." : isProcessing ? "En réflexion..." : "En ligne")}
                 </p>
               </div>
             </div>
@@ -385,7 +434,7 @@ export function DashboardVoiceAssistant() {
                     <p className={`text-xs mt-1 ${
                       message.type === 'user' ? 'text-blue-100' : 'text-gray-500'
                     }`}>
-                      {message.timestamp.toLocaleTimeString('fr-FR', {
+                      {formatDate(message.timestamp, {
                         hour: '2-digit',
                         minute: '2-digit'
                       })}
@@ -436,7 +485,7 @@ export function DashboardVoiceAssistant() {
                   <div className="p-1 bg-blue-100 rounded-full">
                     <Mic className="h-3 w-3 text-blue-600" />
                   </div>
-                  <h4 className="font-semibold text-gray-900 text-sm">Message enregistré</h4>
+                  <h4 className="font-semibold text-gray-900 text-sm">{t('Message enregistré')}</h4>
                 </div>
                 <button
                   onClick={cancelMessage}
@@ -449,7 +498,7 @@ export function DashboardVoiceAssistant() {
               {/* Transcript */}
               <div className="bg-white rounded-md p-2 border border-blue-200 mb-2 min-h-[30px]">
                 <p className="text-gray-700 text-xs italic">
-                  {currentMessage.transcript || "Transcription..."}
+                  {currentMessage.transcript || t('Transcription...')}
                 </p>
               </div>
 
@@ -461,7 +510,7 @@ export function DashboardVoiceAssistant() {
                   className="flex flex-col items-center p-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded text-xs disabled:opacity-50"
                 >
                   {isPlaying ? <Pause className="h-3 w-3 mb-1" /> : <Volume2 className="h-3 w-3 mb-1" />}
-                  {isPlaying ? "Pause" : "Écouter"}
+                  {isPlaying ? t('Pause') : t('Écouter')}
                 </button>
 
                 <button
@@ -470,7 +519,7 @@ export function DashboardVoiceAssistant() {
                   className="flex flex-col items-center p-2 bg-green-500 hover:bg-green-600 text-white rounded text-xs disabled:opacity-50"
                 >
                   <Send className="h-3 w-3 mb-1" />
-                  Envoyer
+                  {t('Envoyer')}
                 </button>
 
                 <button
@@ -478,7 +527,7 @@ export function DashboardVoiceAssistant() {
                   className="flex flex-col items-center p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded text-xs"
                 >
                   <X className="h-3 w-3 mb-1" />
-                  Annuler
+                  {t('Annuler')}
                 </button>
               </div>
             </div>
@@ -500,7 +549,7 @@ export function DashboardVoiceAssistant() {
                 )}
               </button>
               <div className="flex-1 text-center text-xs md:text-sm text-gray-500">
-                {isRecording ? "Enregistrement en cours..." : "Cliquez sur le micro pour parler"}
+                {t(isRecording ? "Enregistrement en cours..." : "Cliquez sur le micro pour parler")}
               </div>
             </div>
           )}

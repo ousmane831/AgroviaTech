@@ -18,6 +18,7 @@ import {
   Camera,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/i18n/I18nProvider';
 
 // Navigation items pour AgroviaTech - Espace agriculteur (simplifié)
 const navItems = [
@@ -34,6 +35,7 @@ interface SidebarProps {
 
 export function Sidebar({ className }: SidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { t } = useI18n();
 
   return (
     <>
@@ -77,7 +79,7 @@ export function Sidebar({ className }: SidebarProps) {
             </div>
             <div className="flex flex-col">
               <span className="text-sm font-bold text-white">AgroviaTech</span>
-              <span className="text-xs text-primary-foreground/70">Espace Agriculteur</span>
+              <span className="text-xs text-primary-foreground/70">{t('Espace Agriculteur')}</span>
             </div>
           </div>
 
@@ -99,7 +101,7 @@ export function Sidebar({ className }: SidebarProps) {
                 }
               >
                 <item.icon className="h-5 w-5" />
-                {item.label}
+                {t(item.label)}
               </NavLink>
             ))}
           </nav>
@@ -119,7 +121,7 @@ export function Sidebar({ className }: SidebarProps) {
               }
             >
               <Settings className="h-5 w-5" />
-              Paramètres
+              {t('Paramètres')}
             </NavLink>
             
           </div>

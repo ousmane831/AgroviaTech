@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { VisitorLayout } from '@/components/layout/VisitorLayout';
 import { Button } from '@/components/ui/button';
 import { Leaf, Users, ShoppingBag, TrendingUp, ArrowRight, Sprout } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 // Données de prix par région
 const pricesByRegion = {
@@ -36,22 +37,23 @@ const pricesByRegion = {
 const regions = ['Dakar', 'Thiès', 'Kédougou', 'Saint-Louis', 'Matam'];
 
 const VisitorDashboardPage = () => {
+  const { t, formatNumber } = useI18n();
   const [selectedRegion, setSelectedRegion] = useState<string>(regions[0]);
   const navigate = useNavigate();
 
   return (
     <VisitorLayout
       title="AgroviaTech"
-      subtitle="L'agriculture sénégalaise connectée"
+      subtitle={t("L'agriculture sénégalaise connectée")}
     >
       {/* Hero Section - Plus impactant */}
       <section className="mb-8 rounded-2xl bg-gradient-to-br from-[#2d562b] to-[#4e7d4c] px-6 py-10 text-white shadow-lg sm:px-10 sm:py-14">
         <div className="max-w-3xl">
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            Connectez-vous à l'agriculture sénégalaise
+            {t("Connectez-vous à l'agriculture sénégalaise")}
           </h1>
           <p className="mt-4 text-lg text-white/90 sm:text-xl">
-            Accédez aux prix du marché, trouvez des acheteurs et développez votre exploitation avec AgroviaTech.
+            {t('Accédez aux prix du marché, trouvez des acheteurs et développez votre exploitation avec AgroviaTech.')}
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Button 
@@ -60,7 +62,7 @@ const VisitorDashboardPage = () => {
               onClick={() => navigate('/visitor/demande-agriculteur')}
             >
               <Users className="mr-2 h-5 w-5" />
-              Devenir agriculteur
+              {t('Devenir agriculteur')}
             </Button>
             <Button 
               size="lg" 
@@ -69,7 +71,7 @@ const VisitorDashboardPage = () => {
               onClick={() => navigate('/visitor/market')}
             >
               <ShoppingBag className="mr-2 h-5 w-5" />
-              Accéder au marché
+              {t('Accéder au marché')}
             </Button>
           </div>
         </div>
@@ -77,7 +79,7 @@ const VisitorDashboardPage = () => {
 
       {/* Statistiques rapides - Simplifiées */}
       <section className="mb-8">
-        <h2 className="mb-4 text-xl font-semibold text-[#1d2a22]">Prix du jour - {selectedRegion}</h2>
+        <h2 className="mb-4 text-xl font-semibold text-[#1d2a22]">{t('Prix du jour -')} {selectedRegion}</h2>
         <div className="grid gap-4 grid-cols-2 sm:grid-cols-3">
           {pricesByRegion[selectedRegion as keyof typeof pricesByRegion]?.map((product, index) => (
             <div
@@ -93,8 +95,8 @@ const VisitorDashboardPage = () => {
                   {product.trend}
                 </span>
               </div>
-              <h3 className="mt-3 text-lg font-semibold text-[#1d2a22]">{product.name}</h3>
-              <p className="mt-1 text-2xl font-bold text-[#2d562b]">{product.price} <span className="text-sm font-normal text-[#69756d]">{product.unit}</span></p>
+              <h3 className="mt-3 text-lg font-semibold text-[#1d2a22]">{t(product.name)}</h3>
+              <p className="mt-1 text-2xl font-bold text-[#2d562b]">{formatNumber(product.price)} <span className="text-sm font-normal text-[#69756d]">{product.unit}</span></p>
             </div>
           ))}
         </div>
@@ -104,8 +106,8 @@ const VisitorDashboardPage = () => {
       <section className="mb-8 rounded-xl border border-[#dfe5df] bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="font-semibold text-[#1d2a22]">Prix par région</h3>
-            <p className="text-sm text-[#69756d]">Consultez les indicateurs pour votre zone</p>
+            <h3 className="font-semibold text-[#1d2a22]">{t('Prix par région')}</h3>
+            <p className="text-sm text-[#69756d]">{t('Consultez les indicateurs pour votre zone')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {regions.map((region) => (
@@ -131,22 +133,22 @@ const VisitorDashboardPage = () => {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#edf5ef]">
             <ShoppingBag className="h-6 w-6 text-[#2d562b]" />
           </div>
-          <h3 className="font-semibold text-[#1d2a22]">Marché en ligne</h3>
-          <p className="mt-2 text-sm text-[#69756d]">Achetez et vendez vos produits agricoles</p>
+          <h3 className="font-semibold text-[#1d2a22]">{t('Marché en ligne')}</h3>
+          <p className="mt-2 text-sm text-[#69756d]">{t('Achetez et vendez vos produits agricoles')}</p>
         </div>
         <div className="rounded-xl border border-[#dfe5df] bg-white p-6 text-center shadow-sm">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#edf5ef]">
             <TrendingUp className="h-6 w-6 text-[#2d562b]" />
           </div>
-          <h3 className="font-semibold text-[#1d2a22]">Prix en temps réel</h3>
-          <p className="mt-2 text-sm text-[#69756d]">Suivez les prix du marché par région</p>
+          <h3 className="font-semibold text-[#1d2a22]">{t('Prix en temps réel')}</h3>
+          <p className="mt-2 text-sm text-[#69756d]">{t('Suivez les prix du marché par région')}</p>
         </div>
         <div className="rounded-xl border border-[#dfe5df] bg-white p-6 text-center shadow-sm">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#edf5ef]">
             <Users className="h-6 w-6 text-[#2d562b]" />
           </div>
-          <h3 className="font-semibold text-[#1d2a22]">Réseau agricole</h3>
-          <p className="mt-2 text-sm text-[#69756d]">Connectez-vous avec d'autres agriculteurs</p>
+          <h3 className="font-semibold text-[#1d2a22]">{t('Réseau agricole')}</h3>
+          <p className="mt-2 text-sm text-[#69756d]">{t("Connectez-vous avec d'autres agriculteurs")}</p>
         </div>
       </section>
 

@@ -15,14 +15,16 @@ import {
   Leaf
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * Page des paramètres
  * Configuration de l'application et informations sur le mode démo
  */
 const Parametres = () => {
+  const { t } = useI18n();
   const handleExportData = () => {
-    toast.success('Données exportées avec succès (simulation)');
+    toast.success(t('Données exportées avec succès (simulation)'));
   };
 
   return (
@@ -38,18 +40,18 @@ const Parametres = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Database className="h-5 w-5" />
-              Données
+              {t('Données')}
             </CardTitle>
             <CardDescription>
-              Gestion des données de l'application
+              {t("Gestion des données de l'application")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label>Mode hors-ligne</Label>
+                <Label>{t('Mode hors-ligne')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Stocker les données localement
+                  {t('Stocker les données localement')}
                 </p>
               </div>
               <Switch defaultChecked />
@@ -57,9 +59,9 @@ const Parametres = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div>
-                <Label>Synchronisation auto</Label>
+                <Label>{t('Synchronisation auto')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Synchroniser quand connecté
+                  {t('Synchroniser quand connecté')}
                 </p>
               </div>
               <Switch defaultChecked />
@@ -67,7 +69,7 @@ const Parametres = () => {
             <Separator />
             <Button variant="outline" className="w-full gap-2" onClick={handleExportData}>
               <Download className="h-4 w-4" />
-              Exporter les données
+              {t('Exporter les données')}
             </Button>
           </CardContent>
         </Card>
@@ -80,15 +82,15 @@ const Parametres = () => {
               Notifications
             </CardTitle>
             <CardDescription>
-              Paramètres des alertes et notifications
+              {t('Paramètres des alertes et notifications')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label>Alertes irrigation</Label>
+                <Label>{t('Alertes irrigation')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Notification quand irrigation nécessaire
+                  {t('Notification quand irrigation nécessaire')}
                 </p>
               </div>
               <Switch defaultChecked />
@@ -96,9 +98,9 @@ const Parametres = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div>
-                <Label>Alertes maladies</Label>
+                <Label>{t('Alertes maladies')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Notification en cas de risque détecté
+                  {t('Notification en cas de risque détecté')}
                 </p>
               </div>
               <Switch defaultChecked />
@@ -106,9 +108,9 @@ const Parametres = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div>
-                <Label>Alertes météo</Label>
+                <Label>{t('Alertes météo')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Prévisions météo importantes
+                  {t('Prévisions météo importantes')}
                 </p>
               </div>
               <Switch defaultChecked />
@@ -121,31 +123,31 @@ const Parametres = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5" />
-              Sécurité
+              {t('Sécurité')}
             </CardTitle>
             <CardDescription>
-              Paramètres de sécurité et confidentialité
+              {t('Paramètres de sécurité et confidentialité')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <Label>Authentification</Label>
+                <Label>{t('Authentification')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Connexion sécurisée activée
+                  {t('Connexion sécurisée activée')}
                 </p>
               </div>
-              <Badge variant="success">Actif</Badge>
+              <Badge variant="success">{t('Actif')}</Badge>
             </div>
             <Separator />
             <div className="flex items-center justify-between">
               <div>
-                <Label>Chiffrement des données</Label>
+                <Label>{t('Chiffrement des données')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Protection des données sensibles
+                  {t('Protection des données sensibles')}
                 </p>
               </div>
-              <Badge variant="success">Actif</Badge>
+              <Badge variant="success">{t('Actif')}</Badge>
             </div>
           </CardContent>
         </Card>
@@ -155,23 +157,22 @@ const Parametres = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Smartphone className="h-5 w-5" />
-              Application Mobile
+              {t('Application Mobile')}
             </CardTitle>
             <CardDescription>
-              Accès mobile à AgroviaTech
+              {t('Accès mobile à AgroviaTech')}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Cette application web est responsive et peut être utilisée sur mobile.
-              Pour une expérience optimale, vous pouvez l'ajouter à votre écran d'accueil.
+              {t("Cette application web est responsive et peut être utilisée sur mobile. Pour une expérience optimale, vous pouvez l'ajouter à votre écran d'accueil.")}
             </p>
             <div className="rounded-lg bg-muted p-3">
               <p className="text-xs text-muted-foreground">
-                <strong>Sur iOS :</strong> Safari → Partager → Ajouter à l'écran d'accueil
+                <strong>{t('Sur iOS :')}</strong> {t('Safari → Partager → Ajouter à l’écran d’accueil')}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                <strong>Sur Android :</strong> Chrome → Menu → Ajouter à l'écran d'accueil
+                <strong>{t('Sur Android :')}</strong> {t('Chrome → Menu → Ajouter à l’écran d’accueil')}
               </p>
             </div>
           </CardContent>
@@ -183,33 +184,31 @@ const Parametres = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Leaf className="h-5 w-5 text-primary" />
-            À propos d'AgroviaTech
+            {t("À propos d'AgroviaTech")}
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-sm font-medium text-foreground">Version</p>
-              <p className="text-sm text-muted-foreground">1.0.0 (Démo)</p>
+              <p className="text-sm font-medium text-foreground">{t('Version')}</p>
+              <p className="text-sm text-muted-foreground">{t('1.0.0 (Démo)')}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-foreground">Technologies</p>
+              <p className="text-sm font-medium text-foreground">{t('Technologies')}</p>
               <p className="text-sm text-muted-foreground">React, TypeScript, Tailwind</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-foreground">Backend</p>
-              <p className="text-sm text-muted-foreground">API REST (simulée)</p>
+              <p className="text-sm font-medium text-foreground">{t('Backend')}</p>
+              <p className="text-sm text-muted-foreground">{t('API REST (simulée)')}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-foreground">IA</p>
-              <p className="text-sm text-muted-foreground">Prédictions simulées</p>
+              <p className="text-sm font-medium text-foreground">{t('IA')}</p>
+              <p className="text-sm text-muted-foreground">{t('Prédictions simulées')}</p>
             </div>
           </div>
           <Separator className="my-4" />
           <p className="text-xs text-muted-foreground">
-            AgroviaTech est une solution de gestion agricole intelligente conçue pour aider
-            les agriculteurs à optimiser leurs rendements et réduire les pertes grâce à
-            l'analyse de données et l'intelligence artificielle.
+            {t("AgroviaTech est une solution de gestion agricole intelligente conçue pour aider les agriculteurs à optimiser leurs rendements et réduire les pertes grâce à l'analyse de données et l'intelligence artificielle.")}
           </p>
         </CardContent>
       </Card>

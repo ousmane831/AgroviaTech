@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { VisitorMenuItem } from '@/types/visitor';
 import { useAuthComplete } from '@/hooks/useAuthComplete';
+import { useI18n } from '@/i18n/I18nProvider';
 
 // Navigation items pour le rôle visiteur
 const visitorNavItems: VisitorMenuItem[] = [
@@ -32,6 +33,7 @@ export function VisitorSidebar({ className }: VisitorSidebarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthComplete();
+  const { t } = useI18n();
 
   const protectedMarketPaths = [
     '/visitor/market',
@@ -101,7 +103,7 @@ export function VisitorSidebar({ className }: VisitorSidebarProps) {
             </div>
             <div className="flex flex-col leading-tight">
               <span className="text-[1.05rem] font-bold text-white">AgroviaTech</span>
-              <span className="text-[0.7rem] text-[#d6eadb]">Espace Visiteur</span>
+              <span className="text-[0.7rem] text-[#d6eadb]">{t('Espace Visiteur')}</span>
             </div>
           </div>
 
@@ -121,7 +123,7 @@ export function VisitorSidebar({ className }: VisitorSidebarProps) {
                 }
               >
                 <item.icon className="h-5 w-5" />
-                <span className="flex-1">{item.label}</span>
+                <span className="flex-1">{t(item.label)}</span>
                 {item.badge && (
                   <span className="rounded-full bg-[#d7a63d] px-2 py-0.5 text-[0.65rem] font-semibold text-[#243d2e]">
                     {item.badge}
@@ -137,7 +139,7 @@ export function VisitorSidebar({ className }: VisitorSidebarProps) {
               onClick={handleDevenirAgriculteur}
             >
               <UserPlus className="h-4 w-4" />
-              <span className="font-medium">Devenir Agriculteur</span>
+              <span className="font-medium">{t('Devenir Agriculteur')}</span>
             </Button>
 
             <Button
@@ -146,7 +148,7 @@ export function VisitorSidebar({ className }: VisitorSidebarProps) {
               onClick={handleSeConnecter}
             >
               <LogIn className="h-4 w-4" />
-              <span className="font-medium">Se Connecter</span>
+              <span className="font-medium">{t('Se Connecter')}</span>
             </Button>
 
             

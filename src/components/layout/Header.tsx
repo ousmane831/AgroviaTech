@@ -1,4 +1,4 @@
-import { Bell, User, LogOut, Settings, LayoutDashboard, LogIn, Camera } from 'lucide-react';
+import { Bell, User, LogOut, Settings, LayoutDashboard, LogIn, Camera, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { alertes } from '@/data/mockData';
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface HeaderProps {
   title: string;
@@ -21,6 +22,7 @@ interface HeaderProps {
 export function Header({ title, subtitle }: HeaderProps) {
   const navigate = useNavigate();
   const { user, logout } = useAuthComplete();
+  const { language, setLanguage, t } = useI18n();
   const alertesActives = alertes.filter((a) => a.statut === 'active').length;
 
   const profilePath = user?.role === 'ADMIN'
@@ -35,18 +37,42 @@ export function Header({ title, subtitle }: HeaderProps) {
       ? '/agriculteur/dashboard'
       : '/visitor/dashboard';
 
-  const displayName = user ? `${user.prenom || ''} ${user.nom || ''}`.trim() || user.email : 'Compte';
+  const displayName = user ? `${user.prenom || ''} ${user.nom || ''}`.trim() || user.email : t('Compte');
 
   return (
     <header className="sticky top-0 z-30 flex min-h-[88px] flex-col gap-3 border-b border-[#dfe5df] bg-[#f3f3f1]/95 px-3 py-3 backdrop-blur supports-[backdrop-filter]:bg-[#f3f3f1]/80 sm:flex-row sm:items-center sm:justify-between sm:px-4 lg:h-24 lg:px-8">
       <div className="ml-12 sm:ml-0">
-        <h1 className="text-xl font-semibold tracking-[-0.04em] text-[#1d2a22] leading-none sm:text-2xl lg:text-[2.2rem]">{title}</h1>
+        <h1 className="text-xl font-semibold tracking-[-0.04em] text-[#1d2a22] leading-none sm:text-2xl lg:text-[2.2rem]">{t(title)}</h1>
         {subtitle && (
-          <p className="mt-2 text-sm text-[#5a665f] font-normal lg:text-[1.05rem]">{subtitle}</p>
+          <p className="mt-2 text-sm text-[#5a665f] font-normal lg:text-[1.05rem]">{t(subtitle)}</p>
         )}
       </div>
 
       <div className="ml-auto flex items-center gap-2 sm:ml-0 sm:gap-3">
+        <div
+          className="flex items-center gap-1 rounded-full border border-[#dfe5df] bg-white p-1 shadow-sm"
+          role="group"
+          aria-label={t('Choisir la langue')}
+        >
+          <Languages className="ml-1 h-4 w-4 text-[#1d4d2d]" aria-hidden="true" />
+          {(['fr', 'en'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              lang={option}
+              aria-pressed={language === option}
+              aria-label={option === 'fr' ? 'Français' : 'English'}
+              onClick={() => setLanguage(option)}
+              className={`rounded-full px-2 py-1 text-xs font-semibold transition-colors ${
+                language === option
+                  ? 'bg-[#1d4d2d] text-white'
+                  : 'text-[#526158] hover:bg-[#eef7f0]'
+              }`}
+            >
+              {option.toUpperCase()}
+            </button>
+          ))}
+        </div>
         {user && (
           <>
             <Button 
@@ -54,7 +80,7 @@ export function Header({ title, subtitle }: HeaderProps) {
               size="icon" 
               className="relative h-10 w-10 rounded-full border border-[#dfe5df] bg-white text-[#1e2d25] shadow-sm transition-colors hover:bg-[#eef7f0] hover:text-[#1d4d2d] sm:h-11 sm:w-11"
               onClick={() => navigate('/agriculteur/analyse-photo')}
-              title="Analyser une photo"
+              title={t('Analyser une photo')}
             >
               <Camera className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
@@ -64,7 +90,7 @@ export function Header({ title, subtitle }: HeaderProps) {
               size="icon" 
               className="relative h-10 w-10 rounded-full border border-[#dfe5df] bg-white text-[#1e2d25] shadow-sm transition-colors hover:bg-[#eef7f0] hover:text-[#1d4d2d] sm:h-11 sm:w-11"
               onClick={() => navigate('/agriculteur/alerts')}
-              title="Voir les alertes"
+              title={t('Voir les alertes')}
             >
               <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
               {alertesActives > 0 && (
@@ -85,7 +111,7 @@ export function Header({ title, subtitle }: HeaderProps) {
               <Button
                 variant="ghost"
                 className="h-auto rounded-full border border-[#dfe5df] bg-white px-2 py-2 shadow-sm transition-all hover:bg-[#eef7f0] active:scale-[0.98] sm:px-3"
-                title="Mon compte"
+                title={t('Mon compte')}
               >
                 <div className="flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#d7e7d6] to-[#b2cdb2] text-[#1d4d2d] font-semibold text-xs shadow-inner sm:h-9 sm:w-9 sm:text-sm">
@@ -107,12 +133,12 @@ export function Header({ title, subtitle }: HeaderProps) {
 
               <DropdownMenuItem onClick={() => navigate(profilePath)} className="cursor-pointer rounded-xl px-2 py-2 text-sm">
                 <Settings className="mr-2 h-4 w-4" />
-                Profil
+                {t('Profil')}
               </DropdownMenuItem>
 
               <DropdownMenuItem onClick={() => navigate(dashboardPath)} className="cursor-pointer rounded-xl px-2 py-2 text-sm">
                 <LayoutDashboard className="mr-2 h-4 w-4" />
-                Tableau de bord
+                {t('Tableau de bord')}
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className="bg-[#edf1ee]" />
@@ -122,7 +148,7 @@ export function Header({ title, subtitle }: HeaderProps) {
                 className="cursor-pointer rounded-xl px-2 py-2 text-sm text-red-600 focus:text-red-600"
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                Se déconnecter
+                {t('Se déconnecter')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -133,7 +159,7 @@ export function Header({ title, subtitle }: HeaderProps) {
             onClick={() => navigate('/login')}
           >
             <LogIn className="mr-2 h-4 w-4" />
-            Connexion
+            {t('Connexion')}
           </Button>
         )}
       </div>

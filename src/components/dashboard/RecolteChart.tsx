@@ -10,13 +10,15 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { donneesRendement } from '@/data/mockData';
+import { useI18n } from '@/i18n/I18nProvider';
 
 export function RecolteChart() {
+  const { t } = useI18n();
   return (
     <Card variant="default" className="animate-fade-in">
       <CardHeader>
-        <CardTitle>Rendement par Culture</CardTitle>
-        <CardDescription>Évolution sur les 3 derniers mois (kg/ha)</CardDescription>
+        <CardTitle>{t('Rendement par Culture')}</CardTitle>
+        <CardDescription>{t('Évolution sur les 3 derniers mois (kg/ha)')}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="h-[300px] w-full">
@@ -45,7 +47,7 @@ export function RecolteChart() {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis dataKey="mois" className="text-muted-foreground" tick={{ fontSize: 12 }} />
+              <XAxis dataKey="mois" tickFormatter={(value: string) => t(value)} className="text-muted-foreground" tick={{ fontSize: 12 }} />
               <YAxis className="text-muted-foreground" tick={{ fontSize: 12 }} />
               <Tooltip
                 contentStyle={{
@@ -58,7 +60,7 @@ export function RecolteChart() {
               <Area
                 type="monotone"
                 dataKey="maïs"
-                name="Maïs"
+                name={t('Maïs')}
                 stroke="hsl(43, 85%, 46%)"
                 fill="url(#colorMais)"
                 strokeWidth={2}
@@ -66,7 +68,7 @@ export function RecolteChart() {
               <Area
                 type="monotone"
                 dataKey="blé"
-                name="Blé"
+                name={t('Blé')}
                 stroke="hsl(38, 70%, 50%)"
                 fill="url(#colorBle)"
                 strokeWidth={2}
@@ -74,7 +76,7 @@ export function RecolteChart() {
               <Area
                 type="monotone"
                 dataKey="tomates"
-                name="Tomates"
+                name={t('Tomates')}
                 stroke="hsl(0, 72%, 51%)"
                 fill="url(#colorTomates)"
                 strokeWidth={2}
@@ -82,7 +84,7 @@ export function RecolteChart() {
               <Area
                 type="monotone"
                 dataKey="pdt"
-                name="Pommes de terre"
+                name={t('Pommes de terre')}
                 stroke="hsl(30, 50%, 45%)"
                 fill="url(#colorPdt)"
                 strokeWidth={2}
@@ -90,7 +92,7 @@ export function RecolteChart() {
               <Area
                 type="monotone"
                 dataKey="riz"
-                name="Riz"
+                name={t('Riz')}
                 stroke="hsl(100, 40%, 50%)"
                 fill="url(#colorRiz)"
                 strokeWidth={2}

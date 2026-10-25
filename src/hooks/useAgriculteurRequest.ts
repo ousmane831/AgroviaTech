@@ -36,6 +36,7 @@ export const useAgriculteurRequest = () => {
       const response = await fetch(`${API_BASE_URL}/auth/users/`, {
         headers: {
           'Content-Type': 'application/json',
+          'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
           Authorization: `Bearer ${token}`,
         },
       });
@@ -73,6 +74,7 @@ export const useAgriculteurRequest = () => {
       const response = await fetch(`${API_BASE_URL}/auth/users/`, {
         headers: {
           'Content-Type': 'application/json',
+          'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
           Authorization: `Bearer ${token}`,
         },
       });
@@ -137,6 +139,7 @@ export const useAgriculteurRequest = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
           Authorization: `Bearer ${token}`,
         },
       });
@@ -166,6 +169,7 @@ export const useAgriculteurRequest = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
           Authorization: `Bearer ${token}`,
         },
       });
@@ -206,6 +210,5 @@ export const useAgriculteurRequest = () => {
     canCreateNewRequest: !currentRequest || currentRequest.status === 'rejected',
   };
 };
-
 
 

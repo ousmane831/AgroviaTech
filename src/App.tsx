@@ -31,6 +31,7 @@ import AgroviaMarketMatchesPage from "./pages/AgroviaMarketMatchesPage";
 
 // Chatbot
 import { ChatbotWidget } from "@/components/chatbot/ChatbotWidget";
+import { I18nProvider, useI18n } from "@/i18n/I18nProvider";
 
 const queryClient = new QueryClient();
 
@@ -42,9 +43,10 @@ const ProtectedRoute = ({
   allowedRoles?: UserRole[];
 }) => {
   const { isAuthenticated, user, isLoading } = useAuthComplete();
+  const { t } = useI18n();
 
   if (isLoading) {
-    return <div className="flex min-h-screen items-center justify-center">Chargement...</div>;
+    return <div className="flex min-h-screen items-center justify-center">{t('Chargement...')}</div>;
   }
 
   if (!isAuthenticated || !user) {
@@ -68,12 +70,13 @@ const AuthenticatedRoute = ({ children }: { children: React.ReactNode }) => (
  * statistiques, alertes et prédictions IA
  */
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
+  <I18nProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
           {/* Routes visiteur - Prioritaires */}
           <Route path="/" element={<VisitorDashboardPage />} />
           <Route path="/visitor/dashboard" element={<VisitorDashboardPage />} />
@@ -138,11 +141,12 @@ const App = () => (
           
           {/* Route 404 */}
           <Route path="*" element={<NotFound />} />
-        </Routes>
-        <ChatbotWidget />
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+          </Routes>
+          <ChatbotWidget />
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </I18nProvider>
 );
 
 export default App;

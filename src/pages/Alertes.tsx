@@ -7,12 +7,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { alertes as initialAlertes, parcelles } from '@/data/mockData';
 import { Bell, BellOff, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * Page de gestion des alertes
  * Affiche les alertes actives et l'historique des alertes résolues
  */
 const Alertes = () => {
+  const { t, formatNumber } = useI18n();
   const [alertesList, setAlertesList] = useState(initialAlertes);
 
   const alertesActives = alertesList.filter((a) => a.statut === 'active');
@@ -20,7 +22,7 @@ const Alertes = () => {
 
   // Obtenir le nom de la parcelle
   const getParcelleName = (parcelleId: string) => {
-    return parcelles.find((p) => p.id === parcelleId)?.nom || 'Parcelle inconnue';
+    return parcelles.find((p) => p.id === parcelleId)?.nom || t('Parcelle inconnue');
   };
 
   // Résoudre une alerte
@@ -28,7 +30,7 @@ const Alertes = () => {
     setAlertesList((prev) =>
       prev.map((a) => (a.id === id ? { ...a, statut: 'résolue' as const } : a))
     );
-    toast.success('Alerte marquée comme résolue');
+    toast.success(t('Alerte marquée comme résolue'));
   };
 
   // Résoudre toutes les alertes
@@ -36,7 +38,7 @@ const Alertes = () => {
     setAlertesList((prev) =>
       prev.map((a) => ({ ...a, statut: 'résolue' as const }))
     );
-    toast.success('Toutes les alertes ont été résolues');
+    toast.success(t('Toutes les alertes ont été résolues'));
   };
 
   // Compter par priorité
@@ -53,19 +55,19 @@ const Alertes = () => {
         <div className="flex gap-2">
           <Badge variant="haute" className="gap-1">
             <Bell className="h-3 w-3" />
-            {countByPriority('haute')} haute{countByPriority('haute') > 1 ? 's' : ''}
+            {formatNumber(countByPriority('haute'))} {t(countByPriority('haute') > 1 ? 'hautes' : 'haute')}
           </Badge>
           <Badge variant="moyenne" className="gap-1">
-            {countByPriority('moyenne')} moyenne{countByPriority('moyenne') > 1 ? 's' : ''}
+            {formatNumber(countByPriority('moyenne'))} {t(countByPriority('moyenne') > 1 ? 'moyennes' : 'moyenne')}
           </Badge>
           <Badge variant="basse" className="gap-1">
-            {countByPriority('basse')} basse{countByPriority('basse') > 1 ? 's' : ''}
+            {formatNumber(countByPriority('basse'))} {t(countByPriority('basse') > 1 ? 'basses' : 'basse')}
           </Badge>
         </div>
         {alertesActives.length > 0 && (
           <Button variant="outline" onClick={handleResolveAll} className="gap-2">
             <CheckCircle className="h-4 w-4" />
-            Tout résoudre
+            {t('Tout résoudre')}
           </Button>
         )}
       </div>
@@ -75,11 +77,11 @@ const Alertes = () => {
         <TabsList className="mb-6">
           <TabsTrigger value="actives" className="gap-2">
             <Bell className="h-4 w-4" />
-            Actives ({alertesActives.length})
+            {t('Actives')} ({formatNumber(alertesActives.length)})
           </TabsTrigger>
           <TabsTrigger value="resolues" className="gap-2">
             <BellOff className="h-4 w-4" />
-            Résolues ({alertesResolues.length})
+            {t('Résolues')} ({formatNumber(alertesResolues.length)})
           </TabsTrigger>
         </TabsList>
 
@@ -107,10 +109,10 @@ const Alertes = () => {
                 <CheckCircle className="h-8 w-8 text-success" />
               </div>
               <h3 className="mb-2 text-lg font-semibold text-foreground">
-                Aucune alerte active
+                {t('Aucune alerte active')}
               </h3>
               <p className="text-sm text-muted-foreground">
-                Votre exploitation fonctionne normalement. Continuez comme ça ! 🌱
+                {t('Votre exploitation fonctionne normalement. Continuez comme ça ! 🌱')}
               </p>
             </div>
           )}
@@ -134,10 +136,10 @@ const Alertes = () => {
                 <BellOff className="h-8 w-8 text-muted-foreground" />
               </div>
               <h3 className="mb-2 text-lg font-semibold text-foreground">
-                Aucune alerte résolue
+                {t('Aucune alerte résolue')}
               </h3>
               <p className="text-sm text-muted-foreground">
-                L'historique des alertes résolues apparaîtra ici.
+                {t("L'historique des alertes résolues apparaîtra ici.")}
               </p>
             </div>
           )}

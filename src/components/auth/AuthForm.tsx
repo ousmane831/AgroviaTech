@@ -21,8 +21,11 @@ import {
   EyeOff,
   Loader2
 } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 const AuthForm = () => {
+  const { t } = useI18n();
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -74,7 +77,8 @@ const AuthForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-green-50 to-blue-50 flex items-center justify-center p-4">
+      <LanguageSwitcher className="absolute right-4 top-4" />
       <div className="w-full max-w-md">
         {/* Logo et titre */}
         <div className="text-center mb-8">
@@ -84,20 +88,20 @@ const AuthForm = () => {
             </div>
           </div>
           <h1 className="text-2xl font-bold text-gray-900">AgroviaTech</h1>
-          <p className="text-gray-600">Solution agricole intelligente</p>
+          <p className="text-gray-600">{t('Solution agricole intelligente')}</p>
         </div>
 
         <Card className="shadow-lg">
           <CardHeader>
             <CardTitle className="text-center text-xl">
-              {isLogin ? 'Connexion' : 'Inscription'}
+              {t(isLogin ? 'Connexion' : 'Inscription')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <Tabs value={isLogin ? 'login' : 'register'} onValueChange={(value) => setIsLogin(value === 'login')}>
               <TabsList className="grid w-full grid-cols-2 mb-6">
-                <TabsTrigger value="login">Connexion</TabsTrigger>
-                <TabsTrigger value="register">Inscription</TabsTrigger>
+                <TabsTrigger value="login">{t('Connexion')}</TabsTrigger>
+                <TabsTrigger value="register">{t('Inscription')}</TabsTrigger>
               </TabsList>
 
               {/* Formulaire de connexion */}
@@ -106,18 +110,18 @@ const AuthForm = () => {
                   {error && (
                     <Alert variant="destructive">
                       <AlertCircle className="h-4 w-4" />
-                      <AlertDescription>{error}</AlertDescription>
+                      <AlertDescription>{t(error)}</AlertDescription>
                     </Alert>
                   )}
 
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{t('Email')}</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
                         id="email"
                         type="email"
-                        placeholder="votre@email.com"
+                        placeholder={t('votre@email.com')}
                         value={formData.email}
                         onChange={(e) => handleInputChange('email', e.target.value)}
                         className="pl-10"
@@ -127,7 +131,7 @@ const AuthForm = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="password">Mot de passe</Label>
+                    <Label htmlFor="password">{t('Mot de passe')}</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
@@ -141,6 +145,7 @@ const AuthForm = () => {
                       />
                       <button
                         type="button"
+                        aria-label={t(showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe')}
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
@@ -153,10 +158,10 @@ const AuthForm = () => {
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Connexion...
+                        {t('Connexion...')}
                       </>
                     ) : (
-                      'Se connecter'
+                      t('Se connecter')
                     )}
                   </Button>
                 </form>
@@ -176,13 +181,13 @@ const AuthForm = () => {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="nom">Nom</Label>
+                      <Label htmlFor="nom">{t('Nom')}</Label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                         <Input
                           id="nom"
                           type="text"
-                          placeholder="Nom"
+                          placeholder={t('Nom')}
                           value={formData.nom}
                           onChange={(e) => handleInputChange('nom', e.target.value)}
                           className="pl-10"
@@ -192,13 +197,13 @@ const AuthForm = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="prenom">Prénom</Label>
+                      <Label htmlFor="prenom">{t('Prénom')}</Label>
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                         <Input
                           id="prenom"
                           type="text"
-                          placeholder="Prénom"
+                          placeholder={t('Prénom')}
                           value={formData.prenom}
                           onChange={(e) => handleInputChange('prenom', e.target.value)}
                           className="pl-10"
@@ -209,13 +214,13 @@ const AuthForm = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="register-email">Email</Label>
+                    <Label htmlFor="register-email">{t('Email')}</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
                         id="register-email"
                         type="email"
-                        placeholder="votre@email.com"
+                        placeholder={t('votre@email.com')}
                         value={formData.email}
                         onChange={(e) => handleInputChange('email', e.target.value)}
                         className="pl-10"
@@ -225,7 +230,7 @@ const AuthForm = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="register-password">Mot de passe</Label>
+                    <Label htmlFor="register-password">{t('Mot de passe')}</Label>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
@@ -240,6 +245,7 @@ const AuthForm = () => {
                       />
                       <button
                         type="button"
+                        aria-label={t(showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe')}
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                       >
@@ -249,20 +255,20 @@ const AuthForm = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="role">Type de compte</Label>
+                    <Label htmlFor="role">{t('Type de compte')}</Label>
                     <Select value={formData.role} onValueChange={(value: 'AGRICULTEUR' | 'VISITEUR') => handleInputChange('role', value)}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Choisissez votre rôle" />
+                        <SelectValue placeholder={t('Choisissez votre rôle')} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="VISITEUR">Visiteur</SelectItem>
-                        <SelectItem value="AGRICULTEUR">Agriculteur</SelectItem>
+                        <SelectItem value="VISITEUR">{t('Visiteur')}</SelectItem>
+                        <SelectItem value="AGRICULTEUR">{t('Agriculteur')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="telephone">Téléphone (optionnel)</Label>
+                    <Label htmlFor="telephone">{t('Téléphone (optionnel)')}</Label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
@@ -277,21 +283,21 @@ const AuthForm = () => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="region">Région (optionnel)</Label>
+                    <Label htmlFor="region">{t('Région (optionnel)')}</Label>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Select value={formData.region} onValueChange={(value) => handleInputChange('region', value)}>
                         <SelectTrigger className="pl-10">
-                          <SelectValue placeholder="Choisissez votre région" />
+                          <SelectValue placeholder={t('Choisissez votre région')} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="Dakar">Dakar</SelectItem>
-                          <SelectItem value="Saint-Louis">Saint-Louis</SelectItem>
-                          <SelectItem value="Kaolack">Kaolack</SelectItem>
-                          <SelectItem value="Fatick">Fatick</SelectItem>
-                          <SelectItem value="Tambacounda">Tambacounda</SelectItem>
-                          <SelectItem value="Ziguinchor">Ziguinchor</SelectItem>
-                          <SelectItem value="Kédougou">Kédougou</SelectItem>
+                          <SelectItem value="Dakar">{t('Dakar')}</SelectItem>
+                          <SelectItem value="Saint-Louis">{t('Saint-Louis')}</SelectItem>
+                          <SelectItem value="Kaolack">{t('Kaolack')}</SelectItem>
+                          <SelectItem value="Fatick">{t('Fatick')}</SelectItem>
+                          <SelectItem value="Tambacounda">{t('Tambacounda')}</SelectItem>
+                          <SelectItem value="Ziguinchor">{t('Ziguinchor')}</SelectItem>
+                          <SelectItem value="Kédougou">{t('Kédougou')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -301,10 +307,10 @@ const AuthForm = () => {
                     {isLoading ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Inscription...
+                        {t('Inscription...')}
                       </>
                     ) : (
-                      'Créer un compte'
+                      t('Créer un compte')
                     )}
                   </Button>
                 </form>
@@ -315,7 +321,7 @@ const AuthForm = () => {
 
         {/* Footer */}
         <div className="text-center mt-6 text-sm text-gray-600">
-          <p>&copy; 2024 AgroviaTech - Solution agricole intelligente</p>
+          <p>&copy; 2024 AgroviaTech - {t('Solution agricole intelligente')}</p>
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@ import {
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface AIFeature {
   id: string;
@@ -69,6 +70,7 @@ const mockAIFeatures: AIFeature[] = [
 ];
 
 const VisitorAIDemoPage = () => {
+  const { t } = useI18n();
   const [selectedFeature, setSelectedFeature] = useState<AIFeature | null>(null);
 
   const getCategorieColor = (categorie: string) => {
@@ -101,11 +103,10 @@ const VisitorAIDemoPage = () => {
               </div>
               <div>
                 <h2 className="text-2xl font-bold text-gray-900">
-                  L'IA qui transforme l'agriculture
+                  {t("L'IA qui transforme l'agriculture")}
                 </h2>
                 <p className="text-gray-600">
-                  Nos technologies d'intelligence artificielle aident les agriculteurs à prendre 
-                  de meilleures décisions et à augmenter leurs rendements.
+                  {t("Nos technologies d'intelligence artificielle aident les agriculteurs à prendre de meilleures décisions et à augmenter leurs rendements.")}
                 </p>
               </div>
             </div>
@@ -113,19 +114,19 @@ const VisitorAIDemoPage = () => {
             <div className="grid gap-4 md:grid-cols-4">
               <div className="text-center">
                 <div className="text-2xl font-bold text-purple-600">95%</div>
-                <div className="text-sm text-gray-600">Précision des prédictions</div>
+                <div className="text-sm text-gray-600">{t('Précision des prédictions')}</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-blue-600">+30%</div>
-                <div className="text-sm text-gray-600">Augmentation des rendements</div>
+                <div className="text-sm text-gray-600">{t('Augmentation des rendements')}</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-green-600">-40%</div>
-                <div className="text-sm text-gray-600">Réduction des pertes</div>
+                <div className="text-sm text-gray-600">{t('Réduction des pertes')}</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-orange-600">24/7</div>
-                <div className="text-sm text-gray-600">Assistance disponible</div>
+                <div className="text-sm text-gray-600">{t('Assistance disponible')}</div>
               </div>
             </div>
           </CardContent>
@@ -138,18 +139,17 @@ const VisitorAIDemoPage = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-green-800">
               <Sparkles className="h-5 w-5" />
-              Assistant Vocal - Démo Gratuite
+              {t('Assistant Vocal - Démo Gratuite')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="bg-green-50 rounded-lg p-4 mb-4">
               <div className="flex items-center gap-3 mb-2">
                 <CheckCircle className="h-5 w-5 text-green-600" />
-                <span className="font-medium text-green-800">Fonctionnalité complète</span>
+                <span className="font-medium text-green-800">{t('Fonctionnalité complète')}</span>
               </div>
               <p className="text-sm text-green-700">
-                Testez notre assistant vocal intelligent. Posez des questions sur l'agriculture, 
-                demandez des conseils, ou discutez de vos projets. L'IA vous répondra en temps réel !
+                {t("Testez notre assistant vocal intelligent. Posez des questions sur l'agriculture, demandez des conseils, ou discutez de vos projets. L'IA vous répondra en temps réel !")}
               </p>
             </div>
             
@@ -160,7 +160,7 @@ const VisitorAIDemoPage = () => {
             
             <div className="mt-4 text-center text-sm text-gray-600">
               <Clock className="h-4 w-4 inline mr-1" />
-              Disponible 24h/24 et 7j/7 • Gratuit pour les visiteurs
+              {t('Disponible 24h/24 et 7j/7 • Gratuit pour les visiteurs')}
             </div>
           </CardContent>
         </Card>
@@ -169,7 +169,7 @@ const VisitorAIDemoPage = () => {
       {/* Autres fonctionnalités IA */}
       <section className="mb-8">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Toutes nos fonctionnalités IA
+          {t('Toutes nos fonctionnalités IA')}
         </h3>
         <div className="grid gap-6 md:grid-cols-2">
           {mockAIFeatures.map((feature) => {
@@ -195,27 +195,27 @@ const VisitorAIDemoPage = () => {
                     
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <h4 className="font-semibold text-gray-900">{feature.titre}</h4>
+                        <h4 className="font-semibold text-gray-900">{t(feature.titre)}</h4>
                         <Badge className={getCategorieColor(feature.categorie)}>
-                          {feature.categorie}
+                          {t(feature.categorie)}
                         </Badge>
                         {feature.disponible ? (
                           <Badge className="bg-green-100 text-green-800">
-                            Disponible
+                            {t('Disponible')}
                           </Badge>
                         ) : (
                           <Badge className="bg-gray-100 text-gray-800">
-                            Compte requis
+                            {t('Compte requis')}
                           </Badge>
                         )}
                       </div>
                       
-                      <p className="text-gray-600 mb-3">{feature.description}</p>
+                      <p className="text-gray-600 mb-3">{t(feature.description)}</p>
                       
                       {feature.demo && (
                         <div className="bg-gray-50 rounded p-2 text-sm text-gray-700">
                           <Lightbulb className="h-3 w-3 inline mr-1" />
-                          {feature.demo}
+                          {t(feature.demo)}
                         </div>
                       )}
                     </div>
@@ -226,18 +226,18 @@ const VisitorAIDemoPage = () => {
                       {feature.disponible ? (
                         <>
                           <Zap className="h-4 w-4 text-green-500" />
-                          <span>Actif maintenant</span>
+                          <span>{t('Actif maintenant')}</span>
                         </>
                       ) : (
                         <>
                           <Users className="h-4 w-4 text-gray-400" />
-                          <span>Nécessite un compte</span>
+                          <span>{t('Nécessite un compte')}</span>
                         </>
                       )}
                     </div>
                     
                     <Button size="sm" variant="outline" disabled={!feature.disponible}>
-                      {feature.disponible ? 'Essayer' : 'Activer'}
+                      {t(feature.disponible ? 'Essayer' : 'Activer')}
                       <ArrowRight className="h-3 w-3 ml-1" />
                     </Button>
                   </div>
@@ -255,30 +255,30 @@ const VisitorAIDemoPage = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-purple-800">
                 <selectedFeature.icone className="h-5 w-5" />
-                {selectedFeature.titre}
+                {t(selectedFeature.titre)}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Description détaillée</h4>
-                  <p className="text-gray-600">{selectedFeature.description}</p>
+                  <h4 className="font-semibold text-gray-900 mb-2">{t('Description détaillée')}</h4>
+                  <p className="text-gray-600">{t(selectedFeature.description)}</p>
                 </div>
 
                 <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Avantages</h4>
+                  <h4 className="font-semibold text-gray-900 mb-2">{t('Avantages')}</h4>
                   <ul className="space-y-1 text-sm text-gray-600">
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-green-500" />
-                      Précision améliorée des décisions agricoles
+                      {t('Précision améliorée des décisions agricoles')}
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-green-500" />
-                      Gain de temps et réduction des coûts
+                      {t('Gain de temps et réduction des coûts')}
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="h-4 w-4 text-green-500" />
-                      Accès à l'expertise agricole 24/7
+                      {t("Accès à l'expertise agricole 24/7")}
                     </li>
                   </ul>
                 </div>
@@ -287,12 +287,12 @@ const VisitorAIDemoPage = () => {
                   {selectedFeature.disponible ? (
                     <Button className="bg-purple-600 hover:bg-purple-700">
                       <Bot className="h-4 w-4 mr-2" />
-                      Commencer maintenant
+                      {t('Commencer maintenant')}
                     </Button>
                   ) : (
                     <Button variant="outline">
                       <Users className="h-4 w-4 mr-2" />
-                      Créer un compte pour débloquer
+                      {t('Créer un compte pour débloquer')}
                     </Button>
                   )}
                 </div>
@@ -308,19 +308,17 @@ const VisitorAIDemoPage = () => {
           <CardContent className="p-8 text-center">
             <Bot className="h-12 w-12 mx-auto mb-4" />
             <h2 className="text-2xl font-bold mb-3">
-              L'agriculture de demain, aujourd'hui
+              {t("L'agriculture de demain, aujourd'hui")}
             </h2>
             <p className="text-purple-100 mb-6 max-w-2xl mx-auto">
-              Rejoignez des milliers d'agriculteurs qui utilisent déjà notre IA 
-              pour transformer leurs exploitations. Accédez à toutes nos fonctionnalités 
-              et boostez votre productivité.
+              {t("Rejoignez des milliers d'agriculteurs qui utilisent déjà notre IA pour transformer leurs exploitations. Accédez à toutes nos fonctionnalités et boostez votre productivité.")}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button variant="secondary" className="bg-white text-green-700 hover:bg-gray-100">
-                Créer un compte gratuit
+                {t('Créer un compte gratuit')}
               </Button>
               <Button variant="outline" className="border-white text-green-700 hover:bg-white hover:text-green-700">
-                En savoir plus sur l'IA
+                {t("En savoir plus sur l'IA")}
               </Button>
             </div>
           </CardContent>

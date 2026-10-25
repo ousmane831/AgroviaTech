@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Droplets, Bug, Cloud, Package, Wheat, Check, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/I18nProvider';
 
 // Icônes par type d'alerte
 const alertIcons = {
@@ -43,8 +44,9 @@ interface AlertCardProps {
 }
 
 export function AlertCard({ alerte, parcelleName, onResolve }: AlertCardProps) {
+  const { t, formatDate } = useI18n();
   const Icon = alertIcons[alerte.type];
-  const formattedDate = new Date(alerte.date).toLocaleDateString('fr-FR', {
+  const formattedDate = formatDate(alerte.date, {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -75,14 +77,14 @@ export function AlertCard({ alerte, parcelleName, onResolve }: AlertCardProps) {
             <div className="flex items-center justify-between gap-2">
               <Badge className={cn('font-semibold border capitalize', style.badge)}>
                 <AlertCircle className="h-3 w-3 mr-1" />
-                {alerte.priorite}
+                {t(alerte.priorite)}
               </Badge>
               <span className="text-xs text-muted-foreground font-medium">{formattedDate}</span>
             </div>
             {parcelleName && (
               <p className="text-sm font-semibold text-foreground">{parcelleName}</p>
             )}
-            <p className="text-sm text-muted-foreground leading-relaxed">{alerte.message}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed">{t(alerte.message)}</p>
           </div>
           {onResolve && alerte.statut === 'active' && (
             <Button
@@ -92,7 +94,7 @@ export function AlertCard({ alerte, parcelleName, onResolve }: AlertCardProps) {
               onClick={() => onResolve(alerte.id)}
             >
               <Check className="h-4 w-4 mr-1" />
-              Résoudre
+              {t('Résoudre')}
             </Button>
           )}
         </div>

@@ -19,6 +19,8 @@ import {
   Loader2,
   ArrowLeft
 } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 interface AgriculteurRequestFormProps {
   onSubmit: (data: CreateAgriculteurRequestData) => Promise<void>;
@@ -26,6 +28,7 @@ interface AgriculteurRequestFormProps {
 }
 
 const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequestFormProps) => {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [formData, setFormData] = useState<CreateAgriculteurRequestData>({
@@ -62,8 +65,8 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
     // Validation
     if (!formData.first_name || !formData.last_name || !formData.location || !formData.phone) {
       toast({
-        title: "Erreur",
-        description: "Veuillez remplir tous les champs obligatoires",
+        title: t("Erreur"),
+        description: t("Veuillez remplir tous les champs obligatoires"),
         variant: "destructive"
       });
       return;
@@ -72,13 +75,13 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
     try {
       await onSubmit(formData);
       toast({
-        title: "Demande envoyée",
-        description: "Votre demande a été soumise et est en cours de validation",
+        title: t("Demande envoyée"),
+        description: t("Votre demande a été soumise et est en cours de validation"),
       });
     } catch (error) {
       toast({
-        title: "Erreur",
-        description: "Une erreur est survenue lors de l'envoi de votre demande",
+        title: t("Erreur"),
+        description: t("Une erreur est survenue lors de l'envoi de votre demande"),
         variant: "destructive"
       });
     }
@@ -89,7 +92,8 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4">
+    <div className="relative min-h-screen bg-gradient-to-br from-green-50 to-blue-50 p-4">
+      <LanguageSwitcher className="absolute right-4 top-4" />
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-6">
@@ -99,7 +103,7 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
             className="mb-4"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour au dashboard
+            {t('Retour au dashboard')}
           </Button>
           
           <div className="text-center">
@@ -108,16 +112,16 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                 <Sprout className="h-8 w-8 text-white" />
               </div>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">Devenir Agriculteur</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('Devenir Agriculteur')}</h1>
             <p className="text-gray-600 mt-2">
-              Rejoignez notre communauté d'agriculteurs et accédez à des outils avancés
+              {t("Rejoignez notre communauté d'agriculteurs et accédez à des outils avancés")}
             </p>
           </div>
         </div>
 
         <Card className="shadow-lg">
           <CardHeader>
-            <CardTitle className="text-xl">Formulaire de demande</CardTitle>
+            <CardTitle className="text-xl">{t('Formulaire de demande')}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -130,11 +134,11 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="last_name">Nom *</Label>
+                    <Label htmlFor="last_name">{t('Nom')} *</Label>
                     <Input
                       id="last_name"
                       type="text"
-                      placeholder="Votre nom"
+                      placeholder={t('Votre nom')}
                       value={formData.last_name}
                       onChange={(e) => handleInputChange('last_name', e.target.value)}
                       required
@@ -142,11 +146,11 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="first_name">Prénom *</Label>
+                    <Label htmlFor="first_name">{t('Prénom')} *</Label>
                     <Input
                       id="first_name"
                       type="text"
-                      placeholder="Votre prénom"
+                      placeholder={t('Votre prénom')}
                       value={formData.first_name}
                       onChange={(e) => handleInputChange('first_name', e.target.value)}
                       required
@@ -156,7 +160,7 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Téléphone *</Label>
+                    <Label htmlFor="phone">{t('Téléphone')} *</Label>
                     <div className="relative">
                       <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
@@ -172,13 +176,13 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="location">Localisation *</Label>
+                    <Label htmlFor="location">{t('Localisation')} *</Label>
                     <div className="relative">
                       <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                       <Input
                         id="location"
                         type="text"
-                        placeholder="Votre région/ville"
+                        placeholder={t('Votre région/ville')}
                         value={formData.location}
                         onChange={(e) => handleInputChange('location', e.target.value)}
                         className="pl-10"
@@ -193,22 +197,22 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Sprout className="h-5 w-5" />
-                  Expérience agricole
+                  {t('Expérience agricole')}
                 </h3>
 
                 <div className="space-y-2">
-                  <Label htmlFor="experience">Années d'expérience *</Label>
+                  <Label htmlFor="experience">{t("Années d'expérience")} *</Label>
                   <Select 
                     value={formData.experience} 
                     onValueChange={(value) => handleInputChange('experience', value)}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Sélectionnez votre expérience" />
+                      <SelectValue placeholder={t('Sélectionnez votre expérience')} />
                     </SelectTrigger>
                     <SelectContent>
                       {experiences.map((exp) => (
                         <SelectItem key={exp} value={exp}>
-                          {exp}
+                          {t(exp)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -216,18 +220,18 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="culture_type">Type de culture pratiquée *</Label>
+                  <Label htmlFor="culture_type">{t('Type de culture pratiquée')} *</Label>
                   <Select 
                     value={formData.culture_type} 
                     onValueChange={(value) => handleInputChange('culture_type', value)}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Sélectionnez votre type de culture" />
+                      <SelectValue placeholder={t('Sélectionnez votre type de culture')} />
                     </SelectTrigger>
                     <SelectContent>
                       {cultureTypes.map((type) => (
                         <SelectItem key={type} value={type}>
-                          {type}
+                          {t(type)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -239,16 +243,16 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Message libre
+                  {t('Message libre')}
                 </h3>
 
                 <div className="space-y-2">
                   <Label htmlFor="justification">
-                    Pourquoi souhaitez-vous devenir agriculteur sur AgroviaTech ? *
+                    {t('Pourquoi souhaitez-vous devenir agriculteur sur AgroviaTech ? *')}
                   </Label>
                   <Textarea
                     id="justification"
-                    placeholder="Décrivez vos motivations, vos projets, vos besoins..."
+                    placeholder={t('Décrivez vos motivations, vos projets, vos besoins...')}
                     value={formData.justification}
                     onChange={(e) => handleInputChange('justification', e.target.value)}
                     rows={4}
@@ -260,8 +264,7 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
               <Alert>
                 <AlertCircle className="h-4 w-4" />
                 <AlertDescription>
-                  Votre demande sera étudiée par notre équipe administrative. 
-                  Vous recevrez une réponse par email dans les plus brefs délais.
+                  {t('Votre demande sera étudiée par notre équipe administrative. Vous recevrez une réponse par email dans les plus brefs délais.')}
                 </AlertDescription>
               </Alert>
 
@@ -272,7 +275,7 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                   onClick={() => navigate('/visitor/dashboard')}
                   className="flex-1"
                 >
-                  Annuler
+                  {t('Annuler')}
                 </Button>
                 <Button 
                   type="submit" 
@@ -282,10 +285,10 @@ const AgriculteurRequestForm = ({ onSubmit, isLoading = false }: AgriculteurRequ
                   {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Envoi en cours...
+                      {t('Envoi en cours...')}
                     </>
                   ) : (
-                    'Envoyer la demande'
+                    t('Envoyer la demande')
                   )}
                 </Button>
               </div>

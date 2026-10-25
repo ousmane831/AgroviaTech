@@ -21,18 +21,18 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useI18n } from '@/i18n/I18nProvider';
 
-// Schéma de validation avec Zod
-const recolteSchema = z.object({
-  parcelleId: z.string().min(1, 'Sélectionnez une parcelle'),
-  date: z.string().min(1, 'La date est requise'),
-  quantiteRecoltee: z.number().min(1, 'La quantité doit être supérieure à 0'),
-  quantiteStockee: z.number().min(0, 'La quantité stockée ne peut pas être négative'),
-  pertes: z.number().min(0, 'Les pertes ne peuvent pas être négatives'),
+const createRecolteSchema = (t: (text: string) => string) => z.object({
+  parcelleId: z.string().min(1, t('Sélectionnez une parcelle')),
+  date: z.string().min(1, t('La date est requise')),
+  quantiteRecoltee: z.number().min(1, t('La quantité doit être supérieure à 0')),
+  quantiteStockee: z.number().min(0, t('La quantité stockée ne peut pas être négative')),
+  pertes: z.number().min(0, t('Les pertes ne peuvent pas être négatives')),
   qualite: z.enum(['excellente', 'bonne', 'moyenne', 'faible'] as const),
 });
 
-type RecolteFormData = z.infer<typeof recolteSchema>;
+type RecolteFormData = z.infer<ReturnType<typeof createRecolteSchema>>;
 
 interface RecolteFormProps {
   open: boolean;
@@ -50,6 +50,7 @@ export function RecolteForm({
   onSubmit,
 }: RecolteFormProps) {
   const isEditing = !!recolte;
+  const { t } = useI18n();
 
   const {
     register,
@@ -59,7 +60,7 @@ export function RecolteForm({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<RecolteFormData>({
-    resolver: zodResolver(recolteSchema),
+    resolver: zodResolver(createRecolteSchema(t)),
     defaultValues: recolte
       ? {
           parcelleId: recolte.parcelleId,
@@ -97,7 +98,7 @@ export function RecolteForm({
       cultureId: `c${data.parcelleId.slice(1)}`,
     });
     toast.success(
-      isEditing ? 'Récolte modifiée avec succès' : 'Récolte enregistrée avec succès'
+      t(isEditing ? 'Récolte modifiée avec succès' : 'Récolte enregistrée avec succès')
     );
     reset();
     onOpenChange(false);
@@ -108,25 +109,25 @@ export function RecolteForm({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Modifier la récolte' : 'Enregistrer une récolte'}
+            {t(isEditing ? 'Modifier la récolte' : 'Enregistrer une récolte')}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? 'Modifiez les informations de la récolte.'
-              : 'Saisissez les données de la récolte.'}
+              ? t('Modifiez les informations de la récolte.')
+              : t('Saisissez les données de la récolte.')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
           {/* Parcelle */}
           <div className="space-y-2">
-            <Label>Parcelle</Label>
+            <Label>{t('Parcelle')}</Label>
             <Select
               value={parcelleId}
               onValueChange={(value) => setValue('parcelleId', value)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Sélectionnez une parcelle" />
+                <SelectValue placeholder={t('Sélectionnez une parcelle')} />
               </SelectTrigger>
               <SelectContent>
                 {parcelles.map((p) => (
@@ -143,7 +144,7 @@ export function RecolteForm({
 
           {/* Date */}
           <div className="space-y-2">
-            <Label htmlFor="date">Date de récolte</Label>
+            <Label htmlFor="date">{t('Date de récolte')}</Label>
             <Input id="date" type="date" {...register('date')} />
             {errors.date && (
               <p className="text-xs text-destructive">{errors.date.message}</p>
@@ -152,11 +153,11 @@ export function RecolteForm({
 
           {/* Quantité récoltée */}
           <div className="space-y-2">
-            <Label htmlFor="quantiteRecoltee">Quantité récoltée (kg)</Label>
+            <Label htmlFor="quantiteRecoltee">{t('Quantité récoltée (kg)')}</Label>
             <Input
               id="quantiteRecoltee"
               type="number"
-              placeholder="Ex: 10000"
+              placeholder={t('Ex: 10000')}
               {...register('quantiteRecoltee', { valueAsNumber: true })}
             />
             {errors.quantiteRecoltee && (
@@ -168,11 +169,11 @@ export function RecolteForm({
 
           {/* Quantité stockée */}
           <div className="space-y-2">
-            <Label htmlFor="quantiteStockee">Quantité stockée (kg)</Label>
+            <Label htmlFor="quantiteStockee">{t('Quantité stockée (kg)')}</Label>
             <Input
               id="quantiteStockee"
               type="number"
-              placeholder="Ex: 9500"
+              placeholder={t('Ex: 9500')}
               {...register('quantiteStockee', { valueAsNumber: true })}
               onChange={(e) => handleQuantiteStockeeChange(Number(e.target.value))}
             />
@@ -185,7 +186,7 @@ export function RecolteForm({
 
           {/* Pertes (calculées automatiquement) */}
           <div className="space-y-2">
-            <Label htmlFor="pertes">Pertes (kg)</Label>
+            <Label htmlFor="pertes">{t('Pertes (kg)')}</Label>
             <Input
               id="pertes"
               type="number"
@@ -194,13 +195,13 @@ export function RecolteForm({
               readOnly
             />
             <p className="text-xs text-muted-foreground">
-              Calculées automatiquement
+              {t('Calculées automatiquement')}
             </p>
           </div>
 
           {/* Qualité */}
           <div className="space-y-2">
-            <Label>Qualité</Label>
+            <Label>{t('Qualité')}</Label>
             <Select
               value={qualite}
               onValueChange={(value) =>
@@ -211,12 +212,12 @@ export function RecolteForm({
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder="Évaluez la qualité" />
+                <SelectValue placeholder={t('Évaluez la qualité')} />
               </SelectTrigger>
               <SelectContent>
                 {qualiteOptions.map((q) => (
                   <SelectItem key={q} value={q} className="capitalize">
-                    {q}
+                    {t(q)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -228,10 +229,10 @@ export function RecolteForm({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
+              {t('Annuler')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isEditing ? 'Enregistrer' : 'Ajouter'}
+              {t(isEditing ? 'Enregistrer' : 'Ajouter')}
             </Button>
           </DialogFooter>
         </form>

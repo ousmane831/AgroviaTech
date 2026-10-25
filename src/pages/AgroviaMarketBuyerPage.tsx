@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { createMarketNeed } from '@/lib/marketApi';
 import { ArrowRight, BadgeCheck, BriefcaseBusiness, MapPinned, ShoppingCart } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 const defaultForm = {
   produit: 'Arachides',
@@ -20,6 +21,7 @@ const defaultForm = {
 };
 
 export default function AgroviaMarketBuyerPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const { user } = useAuthComplete();
   const [form, setForm] = useState(defaultForm);
@@ -32,7 +34,7 @@ export default function AgroviaMarketBuyerPage() {
   const handleSubmit = async () => {
     const phone = (form.telephone || user?.telephone || '').trim();
     if (!phone) {
-      setError('Ajoutez un numéro WhatsApp pour recevoir les contacts des agriculteurs.');
+      setError(t('Ajoutez un numéro WhatsApp pour recevoir les contacts des agriculteurs.'));
       return;
     }
 
@@ -50,7 +52,7 @@ export default function AgroviaMarketBuyerPage() {
       });
       navigate('/visitor/market/matches');
     } catch (submissionError) {
-      setError(submissionError instanceof Error ? submissionError.message : 'Impossible de publier la demande.');
+      setError(submissionError instanceof Error ? t(submissionError.message) : t('Impossible de publier la demande.'));
     }
   };
 
@@ -64,9 +66,9 @@ export default function AgroviaMarketBuyerPage() {
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#e4f2e8] px-3 py-1 text-xs font-semibold text-[#1d4d2d]">
               
-              acheteur
+              {t('acheteur')}
             </div>
-            <h2 className="text-[2rem] font-semibold tracking-[-0.05em] text-[#1d2a22]">Déclarez vos besoins</h2>
+            <h2 className="text-[2rem] font-semibold tracking-[-0.05em] text-[#1d2a22]">{t('Déclarez vos besoins')}</h2>
           </div>
 
          
@@ -78,45 +80,45 @@ export default function AgroviaMarketBuyerPage() {
           <CardContent className="p-6">
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="produit">Type de produit</Label>
-                <Input id="produit" value={form.produit} onChange={(e) => handleChange('produit', e.target.value)} placeholder="Ex : Arachides" className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
+                <Label htmlFor="produit">{t('Type de produit')}</Label>
+                <Input id="produit" value={form.produit} onChange={(e) => handleChange('produit', e.target.value)} placeholder={t('Ex : Arachides')} className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="qualite">Qualité demandée</Label>
-                <Input id="qualite" value={form.qualite} onChange={(e) => handleChange('qualite', e.target.value)} placeholder="Ex : Premium / Classe A" className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
+                <Label htmlFor="qualite">{t('Qualité demandée')}</Label>
+                <Input id="qualite" value={form.qualite} onChange={(e) => handleChange('qualite', e.target.value)} placeholder={t('Ex : Premium / Classe A')} className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="quantite">Quantité souhaitée</Label>
-                <Input id="quantite" value={form.quantite} onChange={(e) => handleChange('quantite', e.target.value)} placeholder="Ex : 500 kg" className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
+                <Label htmlFor="quantite">{t('Quantité souhaitée')}</Label>
+                <Input id="quantite" value={form.quantite} onChange={(e) => handleChange('quantite', e.target.value)} placeholder={t('Ex : 500 kg')} className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="zone">Zone de livraison</Label>
-                <Input id="zone" value={form.zone} onChange={(e) => handleChange('zone', e.target.value)} placeholder="Ex : Dakar" className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
+                <Label htmlFor="zone">{t('Zone de livraison')}</Label>
+                <Input id="zone" value={form.zone} onChange={(e) => handleChange('zone', e.target.value)} placeholder={t('Ex : Dakar')} className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="budget">Budget cible</Label>
-                <Input id="budget" value={form.budget} onChange={(e) => handleChange('budget', e.target.value)} placeholder="Ex : 600 FCFA/kg" className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
+                <Label htmlFor="budget">{t('Budget cible')}</Label>
+                <Input id="budget" value={form.budget} onChange={(e) => handleChange('budget', e.target.value)} placeholder={t('Ex : 600 FCFA/kg')} className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="delai">Délai de livraison</Label>
+                <Label htmlFor="delai">{t('Délai de livraison')}</Label>
                 <Input id="delai" type="date" value={form.delai} onChange={(e) => handleChange('delai', e.target.value)} className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" />
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <Label htmlFor="telephone">Téléphone WhatsApp</Label>
+                <Label htmlFor="telephone">{t('Téléphone WhatsApp')}</Label>
                 <Input id="telephone" type="tel" value={form.telephone || user?.telephone || ''} onChange={(e) => handleChange('telephone', e.target.value)} placeholder="Ex : +221 77 000 00 00" className="h-12 rounded-xl border-[#dfe5df] bg-[#f9f9f7]" required />
-                <p className="text-xs text-[#69756d]">Ce numéro sera visible uniquement pour recevoir les contacts liés à votre demande.</p>
+                <p className="text-xs text-[#69756d]">{t('Ce numéro sera visible uniquement pour recevoir les contacts liés à votre demande.')}</p>
               </div>
             </div>
 
             <div className="mt-6 flex justify-end">
               <Button onClick={handleSubmit} className="rounded-xl bg-[#1d4d2d] px-6 text-white hover:bg-[#163d27]">
-                Publier le besoin
+                {t('Publier le besoin')}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </div>
@@ -130,32 +132,32 @@ export default function AgroviaMarketBuyerPage() {
               <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#eaf5ec] text-[#1d4d2d]">
                 <BriefcaseBusiness className="h-5 w-5" />
               </div>
-              <h3 className="text-[1.4rem] font-semibold text-[#1d2a22]">Besoins typiques</h3>
+              <h3 className="text-[1.4rem] font-semibold text-[#1d2a22]">{t('Besoins typiques')}</h3>
             </div>
 
             <div className="space-y-4">
               <div className="rounded-[18px] border border-[#dfe5df] bg-white p-4">
                 <div className="flex items-center justify-between">
-                  <p className="font-medium text-[#1d2a22]">Grossiste Dakar</p>
+                  <p className="font-medium text-[#1d2a22]">{t('Grossiste Dakar')}</p>
                   <ShoppingCart className="h-4 w-4 text-[#1d4d2d]" />
                 </div>
-                <p className="mt-2 text-sm text-[#53615a]">Arachides • 300 kg • Qualité premium • Dakar</p>
+                <p className="mt-2 text-sm text-[#53615a]">{t('Arachides • 300 kg • Qualité premium • Dakar')}</p>
               </div>
 
               <div className="rounded-[18px] border border-[#dfe5df] bg-white p-4">
                 <div className="flex items-center justify-between">
-                  <p className="font-medium text-[#1d2a22]">Restaurant local</p>
+                  <p className="font-medium text-[#1d2a22]">{t('Restaurant local')}</p>
                   <MapPinned className="h-4 w-4 text-[#1d4d2d]" />
                 </div>
-                <p className="mt-2 text-sm text-[#53615a]">Tomates • 180 kg • Classe A • Thiès</p>
+                <p className="mt-2 text-sm text-[#53615a]">{t('Tomates • 180 kg • Classe A • Thiès')}</p>
               </div>
 
               <div className="rounded-[18px] border border-[#dfe5df] bg-white p-4">
                 <div className="flex items-center justify-between">
-                  <p className="font-medium text-[#1d2a22]">Transformateur</p>
+                  <p className="font-medium text-[#1d2a22]">{t('Transformateur')}</p>
                   <BadgeCheck className="h-4 w-4 text-[#1d4d2d]" />
                 </div>
-                <p className="mt-2 text-sm text-[#53615a]">Mil • 500 kg • Standard • Saint-Louis</p>
+                <p className="mt-2 text-sm text-[#53615a]">{t('Mil • 500 kg • Standard • Saint-Louis')}</p>
               </div>
             </div>
           </CardContent>

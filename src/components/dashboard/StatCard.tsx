@@ -1,6 +1,7 @@
 import { LucideIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface StatCardProps {
   title: string;
@@ -40,6 +41,7 @@ export function StatCard({
   variant = 'default',
   annee,
 }: StatCardProps) {
+  const { t } = useI18n();
   return (
     <Card className={cn(
       'animate-fade-in flex h-full min-h-[220px] flex-col justify-between rounded-[26px] border-[2px] border-[#1d4d2d] bg-[#f7f5f3] p-0 shadow-none',
@@ -48,7 +50,7 @@ export function StatCard({
       <CardContent className="flex h-full flex-col justify-between px-5 py-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col justify-start">
-            <p className="text-[1.05rem] font-medium text-[#1d2a22]">{title}</p>
+            <p className="text-[1.05rem] font-medium text-[#1d2a22]">{t(title)}</p>
           </div>
           <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#1d4d2d] text-white shadow-sm">
             <Icon className="h-6 w-6" />
@@ -62,11 +64,11 @@ export function StatCard({
         </div>
 
         {subtitle && (
-          <p className="mt-2 text-[0.9rem] text-[#5d665e]">{subtitle}</p>
+          <p className="mt-2 text-[0.9rem] text-[#5d665e]">{t(subtitle)}</p>
         )}
 
         {annee && (
-          <p className="text-xs text-muted-foreground">Année: {annee}</p>
+          <p className="text-xs text-muted-foreground">{t('Année:')} {annee}</p>
         )}
 
         {trend && (
@@ -81,7 +83,7 @@ export function StatCard({
             >
               {trend.isPositive ? '↑' : '↓'} {Math.abs(trend.value)}%
             </span>
-            <span className="text-xs text-muted-foreground">vs mois dernier</span>
+            <span className="text-xs text-muted-foreground">{t('vs mois dernier')}</span>
           </div>
         )}
       </CardContent>

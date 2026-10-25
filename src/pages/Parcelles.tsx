@@ -15,8 +15,10 @@ import { parcelles as initialParcelles, type Parcelle } from '@/data/mockData';
 import { Plus, Search, Filter } from 'lucide-react';
 import { createParcelle, fetchParcelles, updateParcelle } from '@/lib/agricultureApi';
 import { toast } from 'sonner';
+import { useI18n } from '@/i18n/I18nProvider';
 
 const Parcelles = () => {
+  const { t, formatNumber } = useI18n();
   const [parcellesList, setParcellesList] = useState<Parcelle[]>(initialParcelles);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCulture, setFilterCulture] = useState<string>('all');
@@ -100,14 +102,14 @@ const Parcelles = () => {
   return (
     <MainLayout
       title="Parcelles"
-      subtitle={`${parcellesList.length} parcelles enregistrées`}
+      subtitle={`${formatNumber(parcellesList.length)} ${t('parcelles enregistrées')}`}
     >
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Rechercher une parcelle..."
+              placeholder={t('Rechercher une parcelle...')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9"
@@ -117,22 +119,22 @@ const Parcelles = () => {
           <Select value={filterCulture} onValueChange={setFilterCulture}>
             <SelectTrigger className="w-[180px]">
               <Filter className="mr-2 h-4 w-4" />
-              <SelectValue placeholder="Filtrer" />
+              <SelectValue placeholder={t('Filtrer')} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes les cultures</SelectItem>
-              <SelectItem value="maïs">Maïs</SelectItem>
-              <SelectItem value="blé">Blé</SelectItem>
-              <SelectItem value="tomates">Tomates</SelectItem>
-              <SelectItem value="pommes de terre">Pommes de terre</SelectItem>
-              <SelectItem value="riz">Riz</SelectItem>
+              <SelectItem value="all">{t('Toutes les cultures')}</SelectItem>
+              <SelectItem value="maïs">{t('Maïs')}</SelectItem>
+              <SelectItem value="blé">{t('Blé')}</SelectItem>
+              <SelectItem value="tomates">{t('Tomates')}</SelectItem>
+              <SelectItem value="pommes de terre">{t('Pommes de terre')}</SelectItem>
+              <SelectItem value="riz">{t('Riz')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <Button onClick={handleAddParcelle} className="gap-2">
           <Plus className="h-4 w-4" />
-          Ajouter une parcelle
+          {t('Ajouter une parcelle')}
         </Button>
       </div>
 
@@ -152,14 +154,14 @@ const Parcelles = () => {
             <Search className="h-8 w-8 text-muted-foreground" />
           </div>
           <h3 className="mb-2 text-lg font-semibold text-foreground">
-            Aucune parcelle trouvée
+            {t('Aucune parcelle trouvée')}
           </h3>
           <p className="mb-4 text-sm text-muted-foreground">
-            Modifiez vos filtres ou ajoutez une nouvelle parcelle.
+            {t('Modifiez vos filtres ou ajoutez une nouvelle parcelle.')}
           </p>
           <Button onClick={handleAddParcelle} className="gap-2">
             <Plus className="h-4 w-4" />
-            Ajouter une parcelle
+            {t('Ajouter une parcelle')}
           </Button>
         </div>
       )}

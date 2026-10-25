@@ -16,8 +16,10 @@ import { recoltes as initialRecoltes, parcelles, type Recolte } from '@/data/moc
 import { Plus, Edit, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createRecolte, deleteRecolte, fetchRecoltes, updateRecolte } from '@/lib/agricultureApi';
+import { useI18n } from '@/i18n/I18nProvider';
 
 const Recoltes = () => {
+  const { t, formatDate: formatLocaleDate, formatNumber } = useI18n();
   const [recoltesList, setRecoltesList] = useState<Recolte[]>(initialRecoltes);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedRecolte, setSelectedRecolte] = useState<Recolte | undefined>();
@@ -43,11 +45,11 @@ const Recoltes = () => {
   }, []);
 
   const getParcelleName = (parcelleId: string) => {
-    return parcelles.find((p) => p.id === parcelleId)?.nom || 'Parcelle inconnue';
+    return parcelles.find((p) => p.id === parcelleId)?.nom || t('Parcelle inconnue');
   };
 
   const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
+    return formatLocaleDate(date, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -56,9 +58,9 @@ const Recoltes = () => {
 
   const formatQuantity = (kg: number) => {
     if (kg >= 1000) {
-      return `${(kg / 1000).toFixed(1)} T`;
+      return `${formatNumber(kg / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} T`;
     }
-    return `${kg.toLocaleString('fr-FR')} kg`;
+    return `${formatNumber(kg)} kg`;
   };
 
   const handleSubmitRecolte = async (data: Partial<Recolte>) => {
@@ -91,7 +93,7 @@ const Recoltes = () => {
       setIsFormOpen(false);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : 'Erreur lors de l’enregistrement de la récolte'
+        error instanceof Error ? t(error.message) : t('Erreur lors de l’enregistrement de la récolte')
       );
     }
   };
@@ -100,9 +102,9 @@ const Recoltes = () => {
     try {
       await deleteRecolte(id);
       setRecoltesList((prev) => prev.filter((r) => r.id !== id));
-      toast.success('Récolte supprimée');
+      toast.success(t('Récolte supprimée'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Erreur lors de la suppression');
+      toast.error(error instanceof Error ? t(error.message) : t('Erreur lors de la suppression'));
     }
   };
 
@@ -138,13 +140,13 @@ const Recoltes = () => {
   return (
     <MainLayout
       title="Récoltes"
-      subtitle={`${recoltesList.length} récoltes enregistrées`}
+      subtitle={`${formatNumber(recoltesList.length)} ${t('récoltes enregistrées')}`}
     >
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total récolté
+              {t('Total récolté')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -156,7 +158,7 @@ const Recoltes = () => {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total stocké
+              {t('Total stocké')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -168,7 +170,7 @@ const Recoltes = () => {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total pertes
+              {t('Total pertes')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -188,7 +190,7 @@ const Recoltes = () => {
           className="gap-2"
         >
           <Plus className="h-4 w-4" />
-          Enregistrer une récolte
+          {t('Enregistrer une récolte')}
         </Button>
       </div>
 
@@ -198,13 +200,13 @@ const Recoltes = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Parcelle</TableHead>
-                  <TableHead className="text-right">Récoltée</TableHead>
-                  <TableHead className="text-right">Stockée</TableHead>
-                  <TableHead className="text-right">Pertes</TableHead>
-                  <TableHead>Qualité</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t('Date')}</TableHead>
+                  <TableHead>{t('Parcelle')}</TableHead>
+                  <TableHead className="text-right">{t('Récoltée')}</TableHead>
+                  <TableHead className="text-right">{t('Stockée')}</TableHead>
+                  <TableHead className="text-right">{t('Pertes')}</TableHead>
+                  <TableHead>{t('Qualité')}</TableHead>
+                  <TableHead className="text-right">{t('Actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -228,7 +230,7 @@ const Recoltes = () => {
                         variant={qualiteBadgeVariant(recolte.qualite) as any}
                         className="capitalize"
                       >
-                        {recolte.qualite}
+                        {t(recolte.qualite)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">

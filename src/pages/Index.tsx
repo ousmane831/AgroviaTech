@@ -19,8 +19,10 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { fetchParcelles, fetchRecoltes } from '@/lib/agricultureApi';
+import { useI18n } from '@/i18n/I18nProvider';
 
 const Index = () => {
+  const { t, formatNumber } = useI18n();
   const [parcellesList, setParcellesList] = useState(mockParcelles);
   const [recoltesList, setRecoltesList] = useState<Recolte[]>([]);
   const [alertesList, setAlertesList] = useState(alertes);
@@ -77,7 +79,7 @@ const Index = () => {
   };
 
   const getParcelleName = (parcelleId: string) => {
-    return parcellesList.find((p) => p.id === parcelleId)?.nom || 'Parcelle inconnue';
+    return parcellesList.find((p) => p.id === parcelleId)?.nom || t('Parcelle inconnue');
   };
 
   return (
@@ -91,7 +93,7 @@ const Index = () => {
             <StatCard
               title="Parcelles"
               value={parcellesList.length}
-              subtitle={`${totalSurface.toFixed(1)} ha`}
+              subtitle={`${formatNumber(totalSurface, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ha`}
               icon={MapPin}
               variant="primary"
             />
@@ -99,8 +101,8 @@ const Index = () => {
           <div className="animate-slide-up" style={{ animationDelay: '0.1s' }}>
             <StatCard
               title="Récolte"
-              value={`${(totalRecolte / 1000).toFixed(0)} T`}
-              subtitle="3 derniers mois"
+              value={`${formatNumber(totalRecolte / 1000, { maximumFractionDigits: 0 })} T`}
+              subtitle={t('3 derniers mois')}
               icon={Wheat}
               variant="success"
             />
@@ -109,7 +111,7 @@ const Index = () => {
             <StatCard
               title="Alertes"
               value={alertesActives.length}
-              subtitle="À traiter"
+              subtitle={t('À traiter')}
               icon={Bell}
               variant={alertesActives.length > 3 ? 'destructive' : 'default'}
             />
@@ -119,7 +121,7 @@ const Index = () => {
               <div className="h-full hover:bg-primary/10 cursor-pointer rounded-lg transition-colors">
                 <StatCard
                   title="Marché"
-                  value="Voir"
+                  value={t('Voir')}
                   subtitle="Acheter/Vendre"
                   icon={ShoppingBag}
                   variant="primary"
@@ -137,7 +139,7 @@ const Index = () => {
           </h2>
           <Link to="/agriculteur/alerts">
             <Button variant="ghost" size="sm" className="gap-1">
-              Voir tout
+              {t('Voir tout')}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
@@ -153,7 +155,7 @@ const Index = () => {
           ))}
           {alertesActives.length === 0 && (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              Aucune alerte 🎉
+              {t('Aucune alerte 🎉')}
             </p>
           )}
         </div>
@@ -165,7 +167,7 @@ const Index = () => {
           <Link to="/agriculteur/parcels">
             <Button variant="outline" size="sm" className="gap-1">
               <Plus className="h-4 w-4" />
-              Gérer
+              {t('Gérer')}
             </Button>
           </Link>
         </div>

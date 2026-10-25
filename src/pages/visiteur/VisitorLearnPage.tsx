@@ -26,6 +26,7 @@ import {
   Headphones,
   Star,
 } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface Guide {
   id: string;
@@ -68,6 +69,7 @@ const mockGuides: Guide[] = [
 ];
 
 const VisitorLearnPage = () => {
+  const { language, t } = useI18n();
   const [guides, setGuides] = useState<Guide[]>(mockGuides);
   const [filteredGuides, setFilteredGuides] = useState<Guide[]>(mockGuides);
   const [searchTerm, setSearchTerm] = useState('');
@@ -76,14 +78,14 @@ const VisitorLearnPage = () => {
 
   useEffect(() => {
     const filtered = guides.filter(guide => {
-      const matchesSearch = guide.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           guide.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = t(guide.titre).toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           t(guide.description).toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || guide.categorie === selectedCategory;
       const matchesType = selectedType === 'all' || guide.type === selectedType;
       return matchesSearch && matchesCategory && matchesType;
     });
     setFilteredGuides(filtered);
-  }, [guides, searchTerm, selectedCategory, selectedType]);
+  }, [guides, language, searchTerm, selectedCategory, selectedType, t]);
 
   const getTypeIcon = (type: string) => {
     switch (type) {
@@ -123,7 +125,7 @@ const VisitorLearnPage = () => {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
-                placeholder="Rechercher un guide..."
+                placeholder={t('Rechercher un guide...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -135,15 +137,15 @@ const VisitorLearnPage = () => {
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger>
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Catégorie" />
+                <SelectValue placeholder={t('Catégorie')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les catégories</SelectItem>
-                <SelectItem value="culture">Culture</SelectItem>
-                <SelectItem value="irrigation">Irrigation</SelectItem>
-                <SelectItem value="maladie">Maladies</SelectItem>
-                <SelectItem value="technologie">Technologie</SelectItem>
-                <SelectItem value="commercialisation">Commercialisation</SelectItem>
+                <SelectItem value="all">{t('Toutes les catégories')}</SelectItem>
+                <SelectItem value="culture">{t('Culture')}</SelectItem>
+                <SelectItem value="irrigation">{t('Irrigation')}</SelectItem>
+                <SelectItem value="maladie">{t('Maladies')}</SelectItem>
+                <SelectItem value="technologie">{t('Technologie')}</SelectItem>
+                <SelectItem value="commercialisation">{t('Commercialisation')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -157,10 +159,10 @@ const VisitorLearnPage = () => {
             <CardContent>
               <BookOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Aucun guide trouvé
+                {t('Aucun guide trouvé')}
               </h3>
               <p className="text-gray-600">
-                Essayez de modifier vos critères de recherche.
+                {t('Essayez de modifier vos critères de recherche.')}
               </p>
             </CardContent>
           </Card>
@@ -175,7 +177,7 @@ const VisitorLearnPage = () => {
                     <div className="h-48 overflow-hidden">
                       <img
                         src={guide.imageUrl}
-                        alt={guide.titre}
+                        alt={t(guide.titre)}
                         className="w-full h-full object-cover"
                       />
                     </div>
@@ -185,35 +187,35 @@ const VisitorLearnPage = () => {
                     <div className="flex items-center gap-2 mb-3">
                       <TypeIcon className="h-4 w-4 text-gray-600" />
                       <Badge className={getTypeColor(guide.type)}>
-                        {guide.type}
+                        {t(guide.type)}
                       </Badge>
                     </div>
 
                     <CardHeader className="p-0 mb-3">
                       <CardTitle className="text-lg text-gray-900">
-                        {guide.titre}
+                        {t(guide.titre)}
                       </CardTitle>
                     </CardHeader>
 
                     <p className="text-gray-600 mb-4 line-clamp-2">
-                      {guide.description}
+                      {t(guide.description)}
                     </p>
                     
                     <div className="flex items-center justify-between">
                       <div className="text-sm text-gray-600">
-                        Par {guide.auteur}
+                        {t('Par')} {t(guide.auteur)}
                       </div>
                       
                       <Button size="sm" variant="outline">
                         {guide.type === 'video' ? (
                           <>
                             <Play className="h-3 w-3 mr-1" />
-                            Voir
+                            {t('Voir')}
                           </>
                         ) : (
                           <>
                             <BookOpen className="h-3 w-3 mr-1" />
-                            Lire
+                            {t('Lire')}
                           </>
                         )}
                       </Button>

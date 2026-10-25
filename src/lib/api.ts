@@ -28,6 +28,7 @@ async function request<T>(
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
       ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     },
@@ -185,6 +186,7 @@ export const agricultureApi = {
     const response = await fetch(`${API_BASE_URL}/agriculture/analyse-photo/`, {
       method: 'POST',
       headers: {
+          'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
         ...(token && { Authorization: `Bearer ${token}` }),
       },
       body: formData,

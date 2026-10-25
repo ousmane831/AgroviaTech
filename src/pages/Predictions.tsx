@@ -4,12 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { predictions, parcelles, cultureIcons } from '@/data/mockData';
 import { Brain, TrendingUp, AlertTriangle, Sparkles } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * Page des prédictions IA
  * Affiche les prédictions de rendement et recommandations générées par l'IA
  */
 const Predictions = () => {
+  const { t, formatNumber } = useI18n();
   // Calculer les moyennes
   const moyenneRendement =
     predictions.reduce((acc, p) => acc + p.rendementPrevu, 0) / predictions.length;
@@ -36,12 +38,12 @@ const Predictions = () => {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <TrendingUp className="h-4 w-4" />
-              Rendement moyen prévu
+              {t('Rendement moyen prévu')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-foreground">
-              {moyenneRendement.toLocaleString('fr-FR', { maximumFractionDigits: 0 })} kg/ha
+              {formatNumber(moyenneRendement, { maximumFractionDigits: 0 })} kg/ha
             </p>
           </CardContent>
         </Card>
@@ -49,12 +51,12 @@ const Predictions = () => {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <AlertTriangle className="h-4 w-4" />
-              Pertes estimées moyennes
+              {t('Pertes estimées moyennes')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-warning">
-              {moyennePertes.toFixed(1)}%
+              {formatNumber(moyennePertes, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
             </p>
           </CardContent>
         </Card>
@@ -62,12 +64,12 @@ const Predictions = () => {
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Brain className="h-4 w-4" />
-              Confiance du modèle
+              {t('Confiance du modèle')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-info">
-              {moyenneConfiance.toFixed(0)}%
+              {formatNumber(moyenneConfiance, { maximumFractionDigits: 0 })}%
             </p>
           </CardContent>
         </Card>
@@ -76,7 +78,7 @@ const Predictions = () => {
       {/* Prédictions par parcelle */}
       <div className="mb-8">
         <h2 className="mb-4 text-lg font-semibold text-foreground">
-          Prédictions par parcelle
+          {t('Prédictions par parcelle')}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {predictions.map((prediction) => (
@@ -88,9 +90,9 @@ const Predictions = () => {
       {/* Recommandations globales */}
       <Card>
         <CardHeader>
-          <CardTitle>Recommandations globales</CardTitle>
+          <CardTitle>{t('Recommandations globales')}</CardTitle>
           <CardDescription>
-            Actions suggérées par l'IA pour optimiser vos rendements
+            {t("Actions suggérées par l'IA pour optimiser vos rendements")}
           </CardDescription>
         </CardHeader>
         <CardContent>

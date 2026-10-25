@@ -17,6 +17,7 @@ import {
   Filter,
   Activity,
 } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface ZoneInfo {
   id: string;
@@ -65,6 +66,7 @@ const mockZones: ZoneInfo[] = [
 ];
 
 const VisitorMapPage = () => {
+  const { t, formatNumber } = useI18n();
   const [selectedZone, setSelectedZone] = useState<ZoneInfo | null>(null);
   const [filterType, setFilterType] = useState<string>('all');
 
@@ -125,7 +127,7 @@ const VisitorMapPage = () => {
         <div className="flex flex-wrap gap-4 items-center">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-gray-600" />
-            <span className="text-sm font-medium text-gray-700">Filtrer par type:</span>
+            <span className="text-sm font-medium text-gray-700">{t('Filtrer par type:')}</span>
           </div>
           
           <div className="flex gap-2">
@@ -134,21 +136,21 @@ const VisitorMapPage = () => {
               variant={filterType === 'all' ? 'default' : 'outline'}
               onClick={() => setFilterType('all')}
             >
-              Toutes les zones
+              {t('Toutes les zones')}
             </Button>
             <Button
               size="sm"
               variant={filterType === 'cereales' ? 'default' : 'outline'}
               onClick={() => setFilterType('cereales')}
             >
-              Céréales
+              {t('Céréales')}
             </Button>
             <Button
               size="sm"
               variant={filterType === 'legumes' ? 'default' : 'outline'}
               onClick={() => setFilterType('legumes')}
             >
-              Légumes
+              {t('Légumes')}
             </Button>
           </div>
         </div>
@@ -159,7 +161,7 @@ const VisitorMapPage = () => {
         <Card className="h-96 bg-gradient-to-br from-green-50 to-blue-50 border-green-200">
           <CardContent className="p-6 h-full">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Carte interactive</h3>
+              <h3 className="text-lg font-semibold text-gray-900">{t('Carte interactive')}</h3>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline">
                   <ZoomIn className="h-4 w-4" />
@@ -208,7 +210,7 @@ const VisitorMapPage = () => {
       {/* Liste des zones */}
       <section>
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Zones agricoles ({filteredZones.length})
+          {t('Zones agricoles')} ({formatNumber(filteredZones.length)})
         </h3>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredZones.map((zone) => {
@@ -227,21 +229,21 @@ const VisitorMapPage = () => {
                     <div className="flex items-center gap-2">
                       <TypeIcon className="h-5 w-5 text-gray-600" />
                       <Badge className={getTypeColor(zone.type)}>
-                        {zone.type}
+                        {t(zone.type)}
                       </Badge>
                     </div>
                     <Badge className={getStatutColor(zone.statut)}>
-                      {zone.statut}
+                      {t(zone.statut)}
                     </Badge>
                   </div>
 
-                  <h4 className="font-semibold text-gray-900 mb-1">{zone.nom}</h4>
+                  <h4 className="font-semibold text-gray-900 mb-1">{t(zone.nom)}</h4>
                   <p className="text-sm text-gray-600 mb-3">{zone.region}</p>
 
                   <div className="space-y-1 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">Surface:</span>
-                      <span className="font-medium">{zone.surface.toLocaleString()} ha</span>
+                      <span className="text-gray-600">{t('Surface')}:</span>
+                      <span className="font-medium">{formatNumber(zone.surface)} ha</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Thermometer className="h-3 w-3 text-red-500" />

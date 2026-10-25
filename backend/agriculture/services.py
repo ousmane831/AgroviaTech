@@ -167,7 +167,7 @@ def get_parcelle_context(parcelle):
     }
 
 
-def executer_intention_agricole(intention, user):
+def executer_intention_agricole(intention, user, language="fr"):
     """
     Exécute une intention comprise par Gemini
     et récupère les vraies données depuis PostgreSQL.
@@ -178,6 +178,7 @@ def executer_intention_agricole(intention, user):
 
     intent = intention.intent
     parcelle_id = intention.parcelle
+    is_english = language.lower().startswith("en")
     metric = intention.metric
 
     parcelles = Parcelle.objects.filter(
@@ -195,7 +196,7 @@ def executer_intention_agricole(intention, user):
         if not parcelle:
             return {
                 "success": False,
-                "error": "Parcelle introuvable."
+                "error": "Plot not found." if is_english else "Parcelle introuvable."
             }
 
         if intent == "vente":
@@ -241,7 +242,11 @@ def executer_intention_agricole(intention, user):
                     "success": True,
                     "intent": intent,
                     "parcelle": parcelle.id_externe,
-                    "message": "Aucune mesure du sol disponible pour cette parcelle.",
+                    "message": (
+                        "No soil measurement is available for this plot."
+                        if is_english else
+                        "Aucune mesure du sol disponible pour cette parcelle."
+                    ),
                 }
 
             return {
@@ -268,7 +273,11 @@ def executer_intention_agricole(intention, user):
                     "success": True,
                     "intent": intent,
                     "parcelle": parcelle.id_externe,
-                    "message": "Aucune mesure d'irrigation disponible pour cette parcelle.",
+                    "message": (
+                        "No irrigation measurement is available for this plot."
+                        if is_english else
+                        "Aucune mesure d'irrigation disponible pour cette parcelle."
+                    ),
                 }
 
             return {
@@ -351,5 +360,9 @@ def executer_intention_agricole(intention, user):
 
     return {
         "success": False,
-        "error": f"Intention non encore supportée : {intent}"
+        "error": (
+            f"Intent not yet supported: {intent}"
+            if is_english else
+            f"Intention non encore supportée : {intent}"
+        )
     }

@@ -53,6 +53,7 @@ const fetchJson = async (url: string, options: RequestInit = {}) => {
     ...options,
     headers: {
       'Content-Type': 'application/json',
+      'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
       ...(options.headers || {}),
     },
   });
@@ -306,6 +307,5 @@ export const useAuthComplete = () => {
     canAccessRoute: (route: string) => (authState.user ? canAccessRoute(authState.user.role, route) : false),
   };
 };
-
 
 

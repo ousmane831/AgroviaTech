@@ -22,17 +22,17 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useI18n } from '@/i18n/I18nProvider';
 
-// Schéma de validation avec Zod
-const parcelleSchema = z.object({
-  nom: z.string().min(3, 'Le nom doit contenir au moins 3 caractères'),
-  surface: z.number().min(0.1, 'La surface doit être supérieure à 0.1 ha'),
+const createParcelleSchema = (t: (text: string) => string) => z.object({
+  nom: z.string().min(3, t('Le nom doit contenir au moins 3 caractères')),
+  surface: z.number().min(0.1, t('La surface doit être supérieure à 0.1 ha')),
   typeCulture: z.enum(['maïs', 'blé', 'tomates', 'pommes de terre', 'riz'] as const),
-  localisation: z.string().min(3, 'La localisation doit contenir au moins 3 caractères'),
+  localisation: z.string().min(3, t('La localisation doit contenir au moins 3 caractères')),
   statut: z.enum(['active', 'en repos', 'en préparation'] as const),
 });
 
-type ParcelleFormData = z.infer<typeof parcelleSchema>;
+type ParcelleFormData = z.infer<ReturnType<typeof createParcelleSchema>>;
 
 interface ParcelleFormProps {
   open: boolean;
@@ -51,6 +51,7 @@ export function ParcelleForm({
   onSubmit,
 }: ParcelleFormProps) {
   const isEditing = !!parcelle;
+  const { t } = useI18n();
 
   const {
     register,
@@ -60,7 +61,7 @@ export function ParcelleForm({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ParcelleFormData>({
-    resolver: zodResolver(parcelleSchema),
+    resolver: zodResolver(createParcelleSchema(t)),
     defaultValues: parcelle
       ? {
           nom: parcelle.nom,
@@ -88,7 +89,7 @@ export function ParcelleForm({
       dateCreation: parcelle?.dateCreation || new Date().toISOString().split('T')[0],
     });
     toast.success(
-      isEditing ? 'Parcelle modifiée avec succès' : 'Parcelle ajoutée avec succès'
+      t(isEditing ? 'Parcelle modifiée avec succès' : 'Parcelle ajoutée avec succès')
     );
     reset();
     onOpenChange(false);
@@ -99,22 +100,22 @@ export function ParcelleForm({
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>
-            {isEditing ? 'Modifier la parcelle' : 'Ajouter une parcelle'}
+            {t(isEditing ? 'Modifier la parcelle' : 'Ajouter une parcelle')}
           </DialogTitle>
           <DialogDescription>
             {isEditing
-              ? 'Modifiez les informations de la parcelle.'
-              : 'Remplissez les informations pour créer une nouvelle parcelle.'}
+              ? t('Modifiez les informations de la parcelle.')
+              : t('Remplissez les informations pour créer une nouvelle parcelle.')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
           {/* Nom */}
           <div className="space-y-2">
-            <Label htmlFor="nom">Nom de la parcelle</Label>
+            <Label htmlFor="nom">{t('Nom de la parcelle')}</Label>
             <Input
               id="nom"
-              placeholder="Ex: Parcelle Nord - Champ Principal"
+              placeholder={t('Ex: Parcelle Nord - Champ Principal')}
               {...register('nom')}
             />
             {errors.nom && (
@@ -124,7 +125,7 @@ export function ParcelleForm({
 
           {/* Surface */}
           <div className="space-y-2">
-            <Label htmlFor="surface">Surface (hectares)</Label>
+            <Label htmlFor="surface">{t('Surface (hectares)')}</Label>
             <Input
               id="surface"
               type="number"
@@ -139,18 +140,18 @@ export function ParcelleForm({
 
           {/* Type de culture */}
           <div className="space-y-2">
-            <Label>Type de culture</Label>
+            <Label>{t('Type de culture')}</Label>
             <Select
               value={typeCulture}
               onValueChange={(value) => setValue('typeCulture', value as CultureType)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Sélectionnez une culture" />
+                <SelectValue placeholder={t('Sélectionnez une culture')} />
               </SelectTrigger>
               <SelectContent>
                 {cultureTypes.map((type) => (
                   <SelectItem key={type} value={type} className="capitalize">
-                    {type}
+                    {t(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -162,10 +163,10 @@ export function ParcelleForm({
 
           {/* Localisation */}
           <div className="space-y-2">
-            <Label htmlFor="localisation">Localisation</Label>
+            <Label htmlFor="localisation">{t('Localisation')}</Label>
             <Input
               id="localisation"
-              placeholder="Ex: Secteur A - Nord"
+              placeholder={t('Ex: Secteur A - Nord')}
               {...register('localisation')}
             />
             {errors.localisation && (
@@ -175,7 +176,7 @@ export function ParcelleForm({
 
           {/* Statut */}
           <div className="space-y-2">
-            <Label>Statut</Label>
+            <Label>{t('Statut')}</Label>
             <Select
               value={statut}
               onValueChange={(value) =>
@@ -183,12 +184,12 @@ export function ParcelleForm({
               }
             >
               <SelectTrigger>
-                <SelectValue placeholder="Sélectionnez un statut" />
+                <SelectValue placeholder={t('Sélectionnez un statut')} />
               </SelectTrigger>
               <SelectContent>
                 {statutOptions.map((s) => (
                   <SelectItem key={s} value={s} className="capitalize">
-                    {s}
+                    {t(s)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -200,10 +201,10 @@ export function ParcelleForm({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Annuler
+              {t('Annuler')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
-              {isEditing ? 'Enregistrer' : 'Ajouter'}
+              {t(isEditing ? 'Enregistrer' : 'Ajouter')}
             </Button>
           </DialogFooter>
         </form>

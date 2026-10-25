@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MapPin, Ruler, TrendingUp, Droplets } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface ParcelleCardProps {
   parcelle: Parcelle;
@@ -10,6 +11,7 @@ interface ParcelleCardProps {
 }
 
 export function ParcelleCard({ parcelle, onClick }: ParcelleCardProps) {
+  const { t, formatDate, formatNumber } = useI18n();
   const getStatusColor = (statut: string) => {
     switch (statut) {
       case 'active': return 'bg-success/20 text-success border-success/30';
@@ -38,11 +40,11 @@ export function ParcelleCard({ parcelle, onClick }: ParcelleCardProps) {
             </div>
             <div>
               <CardTitle className="text-lg font-semibold">{parcelle.nom}</CardTitle>
-              <p className="text-xs text-muted-foreground capitalize">{parcelle.typeCulture}</p>
+              <p className="text-xs text-muted-foreground capitalize">{t(parcelle.typeCulture)}</p>
             </div>
           </div>
           <Badge className={cn('font-semibold border', getStatusColor(parcelle.statut))}>
-            {parcelle.statut}
+            {t(parcelle.statut)}
           </Badge>
         </div>
       </CardHeader>
@@ -51,14 +53,14 @@ export function ParcelleCard({ parcelle, onClick }: ParcelleCardProps) {
           <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
             <Ruler className="h-4 w-4 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Surface</p>
-              <p className="text-sm font-semibold text-foreground">{parcelle.surface} ha</p>
+              <p className="text-xs text-muted-foreground">{t('Surface')}</p>
+              <p className="text-sm font-semibold text-foreground">{formatNumber(parcelle.surface)} ha</p>
             </div>
           </div>
           <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/30">
             <MapPin className="h-4 w-4 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Localisation</p>
+              <p className="text-xs text-muted-foreground">{t('Localisation')}</p>
               <p className="text-sm font-semibold text-foreground truncate">{parcelle.localisation}</p>
             </div>
           </div>
@@ -67,16 +69,16 @@ export function ParcelleCard({ parcelle, onClick }: ParcelleCardProps) {
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <TrendingUp className="h-3 w-3" />
-            <span>Rendement: {Math.floor(Math.random() * 30 + 70)}%</span>
+            <span>{t('Rendement')}: {Math.floor(Math.random() * 30 + 70)}%</span>
           </div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Droplets className="h-3 w-3" />
-            <span>Humidité: {Math.floor(Math.random() * 40 + 40)}%</span>
+            <span>{t('Humidité')}: {Math.floor(Math.random() * 40 + 40)}%</span>
           </div>
         </div>
         
         <p className="text-xs text-muted-foreground text-center pt-2">
-          Créée le {new Date(parcelle.dateCreation).toLocaleDateString('fr-FR')}
+          {t('Créée le')} {formatDate(parcelle.dateCreation)}
         </p>
       </CardContent>
     </Card>

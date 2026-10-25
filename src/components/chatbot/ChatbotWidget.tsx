@@ -4,6 +4,7 @@ import { X, Mic, Volume2, Send, Square, Play } from 'lucide-react';
 import { chatbotApi } from '@/lib/chatbotApi';
 import { useAuthComplete } from '@/hooks/useAuthComplete';
 import { fetchParcelles } from '@/lib/agricultureApi';
+import { useI18n } from '@/i18n/I18nProvider';
 type Language = 'wo' | 'ff' | 'sr';
 
 interface Message {
@@ -82,6 +83,7 @@ function MilIcon({ className = '' }: { className?: string }) {
  */
 function RecordingPanel({ onStop }: { onStop: () => void }) {
   const [seconds, setSeconds] = useState(0);
+  const { t } = useI18n();
 
   useEffect(() => {
     const id = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -104,7 +106,7 @@ function RecordingPanel({ onStop }: { onStop: () => void }) {
       `}</style>
 
       <p className="mb-2 text-center text-xs font-medium text-red-600">
-        Enregistrement en cours… parlez maintenant
+        {t('Enregistrement en cours… parlez maintenant')}
       </p>
 
       <div className="flex items-center gap-3 rounded-full border border-red-200 bg-red-50 py-2 pl-4 pr-2">
@@ -134,7 +136,7 @@ function RecordingPanel({ onStop }: { onStop: () => void }) {
         <button
           type="button"
           onClick={onStop}
-          aria-label="Arrêter et envoyer"
+          aria-label={t('Arrêter et envoyer')}
           className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-500 text-white shadow transition-colors hover:bg-red-600"
         >
           <Square className="h-4 w-4 fill-current" />
@@ -142,7 +144,7 @@ function RecordingPanel({ onStop }: { onStop: () => void }) {
       </div>
 
       <p className="mt-2 text-center text-[11px] text-[#a39467]">
-        Appuyez sur ■ pour envoyer votre question
+        {t('Appuyez sur ■ pour envoyer votre question')}
       </p>
     </div>
   );
@@ -150,6 +152,7 @@ function RecordingPanel({ onStop }: { onStop: () => void }) {
 
 export function ChatbotWidget() {
   const { user } = useAuthComplete();
+  const { t, formatDate } = useI18n();
 
   const [isOpen, setIsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>('wo');
@@ -276,7 +279,7 @@ const handleSendMessage = async () => {
 
     const errorMessage: Message = {
       id: (Date.now() + 1).toString(),
-      text: 'Veuillez réessayer et assurez vous d\'être connecter.',
+      text: t('Veuillez réessayer et assurez vous d\'être connecter.'),
       sender: 'bot',
       language,
       timestamp: new Date(),
@@ -301,12 +304,12 @@ const handleSendMessage = async () => {
     if (isLoading) return;
 
     if (!navigator.mediaDevices?.getUserMedia) {
-      alert('L\'accès au microphone n\'est pas supporté par ce navigateur.');
+      alert(t("L'accès au microphone n'est pas supporté par ce navigateur."));
       return;
     }
 
     if (!window.MediaRecorder) {
-      alert('L\'enregistrement audio n\'est pas supporté par ce navigateur.');
+      alert(t("L'enregistrement audio n'est pas supporté par ce navigateur."));
       return;
     }
 
@@ -371,7 +374,7 @@ const handleSendMessage = async () => {
         setIsRecording(false);
 
         if (audioBlob.size === 0) {
-          alert('Aucun audio n\'a été enregistré.');
+          alert(t("Aucun audio n'a été enregistré."));
           return;
         }
 
@@ -389,7 +392,7 @@ const handleSendMessage = async () => {
         mediaRecorderRef.current = null;
         setIsRecording(false);
 
-        alert('Une erreur est survenue pendant l\'enregistrement.');
+        alert(t("Une erreur est survenue pendant l'enregistrement."));
       };
 
       mediaRecorderRef.current = recorder;
@@ -407,7 +410,7 @@ const handleSendMessage = async () => {
       setIsRecording(false);
 
       alert(
-        'Impossible d\'accéder au microphone. Vérifiez l\'autorisation du navigateur.'
+        t("Impossible d'accéder au microphone. Vérifiez l'autorisation du navigateur.")
       );
     }
   };
@@ -475,7 +478,7 @@ const handleSendMessage = async () => {
   
       const errorMessage: Message = {
         id: `voice-error-${Date.now()}`,
-        text: 'Veuillez réessayer et rapprochez vous du micro.',
+        text: t('Veuillez réessayer et rapprochez vous du micro.'),
         sender: 'bot',
         language,
         timestamp: new Date(),
@@ -588,7 +591,7 @@ const handleSendMessage = async () => {
         <button
           type="button"
           onClick={handleOpen}
-          aria-label="Ouvrir l'assistant"
+          aria-label={t("Ouvrir l'assistant")}
           className="fixed bottom-4 right-4 z-50 border-0 bg-transparent p-0 outline-none transition-transform hover:scale-110 focus-visible:scale-110 drop-shadow-[0_4px_6px_rgba(45,86,43,0.35)]"
         >
           <MilIcon className="!h-48 !w-36 overflow-visible" />
@@ -608,10 +611,10 @@ const handleSendMessage = async () => {
 
               <div>
                 <h3 className="text-sm font-semibold text-white">
-                  Assistant AgroviaVoice
+                  {t('Assistant AgroviaVoice')}
                 </h3>
                 <p className="text-xs text-[#f6d98a]">
-                  Posez votre question
+                  {t('Posez votre question')}
                 </p>
               </div>
             </div>
@@ -649,10 +652,10 @@ const handleSendMessage = async () => {
               <div className="flex h-full flex-col items-center justify-center px-6 text-center">
                 <MilIcon className="mb-3 h-20 w-16 opacity-90" />
                 <p className="text-sm font-medium text-[#2d562b]">
-                  Bonjour, comment puis-je vous aider ?
+                  {t('Bonjour, comment puis-je vous aider ?')}
                 </p>
                 <p className="mt-1 text-xs text-[#8a7d52]">
-                  Appuyez sur le micro pour parler, ou écrivez votre question.
+                  {t('Appuyez sur le micro pour parler, ou écrivez votre question.')}
                 </p>
               </div>
             )}
@@ -671,7 +674,7 @@ const handleSendMessage = async () => {
                     <p className="text-sm leading-relaxed">{message.text}</p>
                     <div className="mt-1 flex items-center justify-end gap-2">
                       <span className="text-[11px] opacity-60">
-                        {new Date(message.timestamp).toLocaleTimeString('fr-FR', {
+                        {formatDate(message.timestamp, {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
@@ -722,7 +725,7 @@ const handleSendMessage = async () => {
 
                     <div className="mt-1 flex items-center justify-end gap-2">
                       <span className="text-[10px] opacity-70">
-                        {new Date(message.timestamp).toLocaleTimeString('fr-FR', {
+                        {formatDate(message.timestamp, {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}
@@ -748,7 +751,7 @@ const handleSendMessage = async () => {
                     />
                   </span>
                   <p className="text-sm text-[#7a6a3a]">
-                    Analyse de votre question...
+                    {t('Analyse de votre question...')}
                   </p>
                 </div>
               </div>
@@ -766,7 +769,7 @@ const handleSendMessage = async () => {
                 <Button
                   onClick={handleVoiceInput}
                   size="icon"
-                  aria-label="Enregistrer ma question"
+                  aria-label={t('Enregistrer ma question')}
                   className="h-11 w-11 flex-shrink-0 rounded-full bg-[#2d562b] text-[#f6d98a] shadow hover:bg-[#3a6b37]"
                   disabled={isLoading}
                 >
@@ -780,7 +783,7 @@ const handleSendMessage = async () => {
                   onKeyPress={(e) =>
                     e.key === 'Enter' && handleSendMessage()
                   }
-                  placeholder="Écrivez votre message..."
+                  placeholder={t('Écrivez votre message...')}
                   className="h-11 flex-1 rounded-full border border-[#e8d9ae] bg-white px-4 text-sm text-[#2d3a24] placeholder:text-[#a39467] focus:outline-none focus:ring-2 focus:ring-[#d9a441]"
                   disabled={isLoading}
                 />

@@ -6,6 +6,7 @@ const headers = () => {
   const token = localStorage.getItem('auth_token');
   return {
     'Content-Type': 'application/json',
+    'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 };
@@ -105,4 +106,3 @@ export const createMarketNegotiation = async (offerId: string, needId: string, m
   method: 'POST',
   body: JSON.stringify({ offer_id: offerId, need_id: needId, message }),
 });
-

@@ -33,6 +33,7 @@ import { User, UserRole } from '@/types/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useAgriculteurRequest } from '@/hooks/useAgriculteurRequest';
 import { fetchParcelles } from '@/lib/agricultureApi';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface AdminStats {
   totalUsers: number;
@@ -44,6 +45,7 @@ interface AdminStats {
 }
 
 const AdminDashboardPage = () => {
+  const { t, formatNumber } = useI18n();
   const { user, changeUserRole, token } = useAuthComplete();
   const {
     requests,
@@ -210,9 +212,9 @@ const AdminDashboardPage = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Utilisateurs total</p>
-                  <p className="text-2xl font-bold text-foreground">{stats.totalUsers}</p>
-                  <p className="text-xs text-success">+12% ce mois</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t('Utilisateurs total')}</p>
+                  <p className="text-2xl font-bold text-foreground">{formatNumber(stats.totalUsers)}</p>
+                  <p className="text-xs text-success">{t('+12% ce mois')}</p>
                 </div>
                 <div className="p-3 bg-blue-100 dark:bg-blue-950 rounded-lg">
                   <Users className="h-6 w-6 text-blue-600 dark:text-blue-400" />
@@ -227,9 +229,9 @@ const AdminDashboardPage = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Agriculteurs</p>
-                  <p className="text-2xl font-bold text-foreground">{stats.totalFarmers}</p>
-                  <p className="text-xs text-success">Actifs: {stats.activeFarmers}</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t('Agriculteurs')}</p>
+                  <p className="text-2xl font-bold text-foreground">{formatNumber(stats.totalFarmers)}</p>
+                  <p className="text-xs text-success">{t('Actifs:')} {formatNumber(stats.activeFarmers)}</p>
                 </div>
                 <div className="p-3 bg-primary/10 rounded-lg">
                   <TrendingUp className="h-6 w-6 text-primary" />
@@ -244,9 +246,9 @@ const AdminDashboardPage = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Parcelles</p>
-                  <p className="text-2xl font-bold text-foreground">{stats.totalParcels}</p>
-                  <p className="text-xs text-info">Surveillance active</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t('Parcelles')}</p>
+                  <p className="text-2xl font-bold text-foreground">{formatNumber(stats.totalParcels)}</p>
+                  <p className="text-xs text-info">{t('Surveillance active')}</p>
                 </div>
                 <div className="p-3 bg-amber-100 dark:bg-amber-950 rounded-lg">
                   <MapPin className="h-6 w-6 text-amber-600 dark:text-amber-400" />
@@ -261,9 +263,9 @@ const AdminDashboardPage = () => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Santé système</p>
-                  <p className="text-2xl font-bold text-foreground capitalize">{stats.systemHealth}</p>
-                  <p className="text-xs text-success">Toutes les services actifs</p>
+                  <p className="text-sm font-medium text-muted-foreground">{t('Santé système')}</p>
+                  <p className="text-2xl font-bold text-foreground capitalize">{t(stats.systemHealth)}</p>
+                  <p className="text-xs text-success">{t('Toutes les services actifs')}</p>
                 </div>
                 <div className={`p-3 rounded-lg ${getHealthColor(stats.systemHealth)}`}>
                   <Activity className="h-6 w-6" />
@@ -280,11 +282,11 @@ const AdminDashboardPage = () => {
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <Users className="h-5 w-5" />
-              Gestion des utilisateurs
+              {t('Gestion des utilisateurs')}
             </CardTitle>
             <Button>
               <UserPlus className="h-4 w-4 mr-2" />
-              Ajouter un utilisateur
+              {t('Ajouter un utilisateur')}
             </Button>
           </div>
         </CardHeader>
@@ -293,12 +295,12 @@ const AdminDashboardPage = () => {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Utilisateur</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Email</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Rôle</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Région</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Statut</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Actions</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">{t('Utilisateur')}</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">{t('Email')}</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">{t('Rôle')}</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">{t('Région')}</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">{t('Statut')}</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">{t('Actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -321,13 +323,13 @@ const AdminDashboardPage = () => {
                       <td className="py-3 px-4">
                         <Badge className={getRoleColor(userItem.role)}>
                           <RoleIcon className="h-3 w-3 mr-1" />
-                          {userItem.role}
+                          {t(userItem.role)}
                         </Badge>
                       </td>
                       <td className="py-3 px-4 text-foreground">{userItem.region || '-'}</td>
                       <td className="py-3 px-4">
                         <Badge className={userItem.est_actif ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'}>
-                          {userItem.est_actif ? 'Actif' : 'Inactif'}
+                          {t(userItem.est_actif ? 'Actif' : 'Inactif')}
                         </Badge>
                       </td>
                       <td className="py-3 px-4">
@@ -340,9 +342,9 @@ const AdminDashboardPage = () => {
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="admin">Admin</SelectItem>
-                              <SelectItem value="farmer">Agriculteur</SelectItem>
-                              <SelectItem value="visitor">Visiteur</SelectItem>
+                              <SelectItem value="ADMIN">{t('Admin')}</SelectItem>
+                              <SelectItem value="AGRICULTEUR">{t('Agriculteur')}</SelectItem>
+                              <SelectItem value="VISITEUR">{t('Visiteur')}</SelectItem>
                             </SelectContent>
                           </Select>
                           <Button size="sm" variant="outline" className="h-8">
@@ -367,20 +369,20 @@ const AdminDashboardPage = () => {
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <CardTitle className="flex items-center gap-2">
               <Users className="h-5 w-5 text-primary" />
-              Demandes d&apos;agriculteurs
+              {t("Demandes d'agriculteurs")}
             </CardTitle>
             <div className="flex gap-3 text-sm">
               <Badge className="bg-yellow-100 text-yellow-800">
                 <Clock className="h-3 w-3 mr-1" />
-                {pendingRequests.length} En attente
+                {formatNumber(pendingRequests.length)} {t('En attente')}
               </Badge>
               <Badge className="bg-green-100 text-green-800">
                 <CheckCircle className="h-3 w-3 mr-1" />
-                {approvedRequests.length} Approuvées
+                {formatNumber(approvedRequests.length)} {t('Approuvées')}
               </Badge>
               <Badge className="bg-red-100 text-red-800">
                 <XCircle className="h-3 w-3 mr-1" />
-                {rejectedRequests.length} Rejetées
+                {formatNumber(rejectedRequests.length)} {t('Rejetées')}
               </Badge>
             </div>
           </div>
@@ -389,11 +391,11 @@ const AdminDashboardPage = () => {
           {isLoading ? (
             <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin" />
-              Chargement des demandes...
+              {t('Chargement des demandes...')}
             </div>
           ) : requests.length === 0 ? (
             <div className="rounded-lg border border-dashed border-border bg-muted/30 py-10 text-center text-sm text-muted-foreground">
-              Aucune demande d&apos;agriculteur pour le moment.
+              {t("Aucune demande d'agriculteur pour le moment.")}
             </div>
           ) : (
             <div className="space-y-4">
@@ -404,13 +406,13 @@ const AdminDashboardPage = () => {
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-foreground">{request.first_name} {request.last_name}</p>
                         {request.status === 'pending' && (
-                          <Badge className="bg-yellow-100 text-yellow-800">En attente</Badge>
+                          <Badge className="bg-yellow-100 text-yellow-800">{t('En attente')}</Badge>
                         )}
                         {request.status === 'approved' && (
-                          <Badge className="bg-green-100 text-green-800">Approuvée</Badge>
+                          <Badge className="bg-green-100 text-green-800">{t('Approuvée')}</Badge>
                         )}
                         {request.status === 'rejected' && (
-                          <Badge className="bg-red-100 text-red-800">Rejetée</Badge>
+                          <Badge className="bg-red-100 text-red-800">{t('Rejetée')}</Badge>
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">
@@ -421,10 +423,10 @@ const AdminDashboardPage = () => {
                     {request.status === 'pending' && (
                       <div className="flex gap-2">
                         <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => void approveRequest(request.id)}>
-                          Approuver
+                          {t('Approuver')}
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => void rejectRequest(request.id)}>
-                          Rejeter
+                          {t('Rejeter')}
                         </Button>
                       </div>
                     )}
@@ -445,4 +447,3 @@ const AdminDashboardPage = () => {
 };
 
 export default AdminDashboardPage;
-

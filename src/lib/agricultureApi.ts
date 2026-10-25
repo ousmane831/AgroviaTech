@@ -8,6 +8,7 @@ const getAuthHeaders = (extra: Record<string, string> = {}) => {
   const token = getToken();
   return {
     'Content-Type': 'application/json',
+    'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...extra,
   };
@@ -196,4 +197,3 @@ export const updateRecolte = async (id: string, payload: Partial<Recolte>) => {
 export const deleteRecolte = async (id: string) => {
   return request(`/recoltes/${id}/`, { method: 'DELETE' });
 };
-

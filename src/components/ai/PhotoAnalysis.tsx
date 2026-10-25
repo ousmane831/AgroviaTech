@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { agricultureApi, ApiError } from '@/lib/api';
+import { useI18n } from '@/i18n/I18nProvider';
 
 interface AnalysisResult {
   id: number;
@@ -18,6 +19,7 @@ interface AnalysisResult {
 }
 
 export function PhotoAnalysis() {
+  const { language, t } = useI18n();
   const [step, setStep] = useState<'upload' | 'analyzing' | 'results'>('upload');
   const [image, setImage] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -82,9 +84,9 @@ export function PhotoAnalysis() {
     } catch (error) {
       console.error('Erreur analyse:', error);
       if (error instanceof ApiError) {
-        alert(`Erreur: ${error.message}`);
+        alert(`${t('Erreur')}: ${t(error.message)}`);
       } else {
-        alert('Erreur lors de l\'analyse de la photo');
+        alert(t("Erreur lors de l'analyse de la photo"));
       }
       setStep('upload');
     }
@@ -92,7 +94,7 @@ export function PhotoAnalysis() {
 
   const handleVoicePrescription = () => {
     if (!analysis?.prescription) {
-      alert('Aucune prescription disponible');
+      alert(t('Aucune prescription disponible'));
       return;
     }
 
@@ -110,7 +112,7 @@ export function PhotoAnalysis() {
     // Attendre un court délai pour s'assurer que la synthèse est prête
     setTimeout(() => {
       const utterance = new SpeechSynthesisUtterance(analysis.prescription);
-      utterance.lang = 'fr-FR';
+      utterance.lang = language === 'fr' ? 'fr-FR' : 'en-US';
       utterance.rate = 0.9;
       utterance.pitch = 1;
       utterance.volume = 1;
@@ -127,7 +129,7 @@ export function PhotoAnalysis() {
       utterance.onerror = (event) => {
         console.error('Erreur synthèse vocale:', event);
         setIsPlaying(false);
-        alert('Erreur lors de la synthèse vocale. Vérifiez que votre navigateur supporte cette fonctionnalité.');
+        alert(t('Erreur lors de la synthèse vocale. Vérifiez que votre navigateur supporte cette fonctionnalité.'));
       };
       
       speechSynthesis.speak(utterance);
@@ -146,7 +148,7 @@ export function PhotoAnalysis() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Camera className="h-6 w-6 text-primary" />
-            Analyse IA de Culture
+            {t('Analyse IA de Culture')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -161,7 +163,7 @@ export function PhotoAnalysis() {
                 className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary"
               >
                 <Camera className="h-4 w-4 mr-2" />
-                Prendre une photo
+                {t('Prendre une photo')}
               </Button>
               
               <Button 
@@ -170,7 +172,7 @@ export function PhotoAnalysis() {
                 className="border-primary/30 hover:bg-primary/10"
               >
                 <Upload className="h-4 w-4 mr-2" />
-                Importer une photo
+                {t('Importer une photo')}
               </Button>
             </div>
             
@@ -183,7 +185,7 @@ export function PhotoAnalysis() {
             />
             
             <p className="text-sm text-muted-foreground">
-              Prenez une photo de votre plante ou importez une image existante pour l'analyse IA
+              {t("Prenez une photo de votre plante ou importez une image existante pour l'analyse IA")}
             </p>
           </div>
         </CardContent>
@@ -197,7 +199,7 @@ export function PhotoAnalysis() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-accent animate-pulse" />
-            Analyse en cours...
+            {t('Analyse en cours...')}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -206,7 +208,7 @@ export function PhotoAnalysis() {
               <div className="relative w-full max-w-md mx-auto">
                 <img 
                   src={image} 
-                  alt="Culture à analyser" 
+                  alt={t('Culture à analyser')}
                   className="w-full h-64 object-cover rounded-xl"
                 />
                 <div className="absolute inset-0 bg-background/50 flex items-center justify-center rounded-xl">
@@ -216,29 +218,29 @@ export function PhotoAnalysis() {
             )}
             
             <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground">Analyse des éléments :</p>
+              <p className="text-sm font-medium text-foreground">{t('Analyse des éléments :')}</p>
               <div className="space-y-1 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>État apparent de la plante</span>
+                  <span>{t('État apparent de la plante')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>Détection des anomalies</span>
+                  <span>{t('Détection des anomalies')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>Évaluation de la maturité</span>
+                  <span>{t('Évaluation de la maturité')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  <span>Qualité globale</span>
+                  <span>{t('Qualité globale')}</span>
                 </div>
               </div>
             </div>
             
             <p className="text-xs text-muted-foreground">
-              Veuillez patienter pendant que notre IA analyse votre culture...
+              {t('Veuillez patienter pendant que notre IA analyse votre culture...')}
             </p>
           </div>
         </CardContent>
@@ -253,7 +255,7 @@ export function PhotoAnalysis() {
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <CheckCircle className="h-6 w-6 text-success" />
-              Analyse terminée
+              {t('Analyse terminée')}
             </CardTitle>
             <Button variant="ghost" size="sm" onClick={resetAnalysis}>
               <X className="h-4 w-4" />
@@ -265,11 +267,11 @@ export function PhotoAnalysis() {
             <div className="relative w-full max-w-md mx-auto">
               <img 
                 src={image} 
-                alt="Culture analysée" 
+                alt={t('Culture analysée')}
                 className="w-full h-48 object-cover rounded-xl"
               />
               <Badge className="absolute top-2 right-2 bg-success/20 text-success border-success/30">
-                {analysis.confiance}% confiance
+                {analysis.confiance}% {t('confiance')}
               </Badge>
             </div>
           )}
@@ -278,21 +280,21 @@ export function PhotoAnalysis() {
             <div className="p-4 rounded-xl bg-gradient-to-br from-success/10 to-success/5 border border-success/20">
               <div className="flex items-center gap-2 mb-2">
                 <Leaf className="h-4 w-4 text-success" />
-                <span className="text-sm font-semibold text-success">État apparent</span>
+                <span className="text-sm font-semibold text-success">{t('État apparent')}</span>
               </div>
-              <p className="text-sm text-foreground">{analysis.etat_apparent}</p>
+              <p className="text-sm text-foreground">{t(analysis.etat_apparent)}</p>
             </div>
             
             <div className="p-4 rounded-xl bg-gradient-to-br from-warning/10 to-warning/5 border border-warning/20">
               <div className="flex items-center gap-2 mb-2">
                 <AlertTriangle className="h-4 w-4 text-warning" />
-                <span className="text-sm font-semibold text-warning">Anomalies détectées</span>
+                <span className="text-sm font-semibold text-warning">{t('Anomalies détectées')}</span>
               </div>
               <ul className="space-y-1">
                 {analysis.anomalies.map((anomalie, index) => (
                   <li key={index} className="text-sm text-foreground flex items-start gap-2">
                     <span className="text-warning">•</span>
-                    {anomalie}
+                    {t(anomalie)}
                   </li>
                 ))}
               </ul>
@@ -300,21 +302,21 @@ export function PhotoAnalysis() {
             
             <div className="grid grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20">
-                <div className="text-xs text-muted-foreground mb-1">Maturité</div>
-                <p className="text-sm font-semibold text-foreground">{analysis.maturite}</p>
+                <div className="text-xs text-muted-foreground mb-1">{t('Maturité')}</div>
+                <p className="text-sm font-semibold text-foreground">{t(analysis.maturite)}</p>
               </div>
               <div className="p-4 rounded-xl bg-gradient-to-br from-accent/10 to-accent/5 border border-accent/20">
-                <div className="text-xs text-muted-foreground mb-1">Qualité</div>
-                <p className="text-sm font-semibold text-foreground">{analysis.qualite}</p>
+                <div className="text-xs text-muted-foreground mb-1">{t('Qualité')}</div>
+                <p className="text-sm font-semibold text-foreground">{t(analysis.qualite)}</p>
               </div>
             </div>
             
             <div className="p-4 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 border border-primary/30">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles className="h-4 w-4 text-accent" />
-                <span className="text-sm font-semibold text-accent">Prescription IA</span>
+                <span className="text-sm font-semibold text-accent">{t('Prescription IA')}</span>
               </div>
-              <p className="text-sm text-foreground mb-3">{analysis.prescription}</p>
+              <p className="text-sm text-foreground mb-3">{t(analysis.prescription)}</p>
               
               <Button 
                 onClick={handleVoicePrescription}
@@ -325,12 +327,12 @@ export function PhotoAnalysis() {
                 {isPlaying ? (
                   <>
                     <Pause className="h-4 w-4 mr-2" />
-                    Arrêter
+                    {t('Arrêter')}
                   </>
                 ) : (
                   <>
                     <Play className="h-4 w-4 mr-2" />
-                    Écouter la prescription
+                    {t('Écouter la prescription')}
                   </>
                 )}
               </Button>

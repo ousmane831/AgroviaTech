@@ -22,6 +22,8 @@ import {
   CalendarDays,
   Star,
 } from 'lucide-react';
+import { useI18n } from '@/i18n/I18nProvider';
+import { newsTranslations } from '@/i18n/visitorContent';
 
 // Données de démonstration pour les actualités
 const mockNews: NewsPublic[] = [
@@ -87,6 +89,7 @@ Places limitées à 30 participants. Inscrivez-vous dès maintenant !`,
 ];
 
 const VisitorNewsPage = () => {
+  const { language, t, formatDate: formatLocaleDate } = useI18n();
   const [news, setNews] = useState<NewsPublic[]>(mockNews);
   const [filteredNews, setFilteredNews] = useState<NewsPublic[]>(mockNews);
   const [searchTerm, setSearchTerm] = useState('');
@@ -94,13 +97,14 @@ const VisitorNewsPage = () => {
 
   useEffect(() => {
     const filtered = news.filter(item => {
-      const matchesSearch = item.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           item.contenu.toLowerCase().includes(searchTerm.toLowerCase());
+      const localizedNews = newsTranslations[item.id]?.[language];
+      const matchesSearch = (localizedNews?.title ?? item.titre).toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           (localizedNews?.content ?? item.contenu).toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = selectedCategory === 'all' || item.categorie === selectedCategory;
       return matchesSearch && matchesCategory;
     });
     setFilteredNews(filtered);
-  }, [news, searchTerm, selectedCategory]);
+  }, [language, news, searchTerm, selectedCategory]);
 
   const getCategoryIcon = (categorie: string) => {
     switch (categorie) {
@@ -129,8 +133,7 @@ const VisitorNewsPage = () => {
   };
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
+    return formatLocaleDate(dateString, {
       day: 'numeric',
       month: 'long',
       year: 'numeric'
@@ -149,7 +152,7 @@ const VisitorNewsPage = () => {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
               <Input
-                placeholder="Rechercher une actualité..."
+                placeholder={t('Rechercher une actualité...')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -161,13 +164,13 @@ const VisitorNewsPage = () => {
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger>
                 <Filter className="h-4 w-4 mr-2" />
-                <SelectValue placeholder="Catégorie" />
+                <SelectValue placeholder={t('Catégorie')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les catégories</SelectItem>
-                <SelectItem value="innovation">Innovation</SelectItem>
-                <SelectItem value="conseil">Conseils</SelectItem>
-                <SelectItem value="evenement">Événements</SelectItem>
+                <SelectItem value="all">{t('Toutes les catégories')}</SelectItem>
+                <SelectItem value="innovation">{t('Innovation')}</SelectItem>
+                <SelectItem value="conseil">{t('Conseils')}</SelectItem>
+                <SelectItem value="evenement">{t('Événements')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -181,10 +184,10 @@ const VisitorNewsPage = () => {
             <CardContent>
               <Newspaper className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Aucune actualité trouvée
+                {t('Aucune actualité trouvée')}
               </h3>
               <p className="text-gray-600">
-                Essayez de modifier vos critères de recherche.
+                {t('Essayez de modifier vos critères de recherche.')}
               </p>
             </CardContent>
           </Card>
@@ -198,7 +201,7 @@ const VisitorNewsPage = () => {
                     <div className="md:w-1/3">
                       <img
                         src={article.image_url}
-                        alt={article.titre}
+                        alt={newsTranslations[article.id]?.[language]?.title ?? article.titre}
                         className="w-full h-48 md:h-full object-cover"
                       />
                     </div>
@@ -209,7 +212,7 @@ const VisitorNewsPage = () => {
                       <div className="flex items-center gap-2">
                         <CategoryIcon className="h-5 w-5 text-gray-600" />
                         <Badge className={getCategoryColor(article.categorie)}>
-                          {article.categorie}
+                          {t(article.categorie)}
                         </Badge>
                       </div>
                       
@@ -221,25 +224,25 @@ const VisitorNewsPage = () => {
 
                     <CardHeader className="p-0 mb-4">
                       <CardTitle className="text-xl text-gray-900">
-                        {article.titre}
+                        {newsTranslations[article.id]?.[language]?.title ?? article.titre}
                       </CardTitle>
                     </CardHeader>
 
                     <CardContent className="p-0">
                       <p className="text-gray-600 mb-4 line-clamp-3">
-                        {article.contenu}
+                        {newsTranslations[article.id]?.[language]?.content ?? article.contenu}
                       </p>
                       
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Star className="h-4 w-4 text-yellow-500" />
                           <span className="text-sm text-gray-600">
-                            Par {article.auteur}
+                            {t('Par')} {article.auteur}
                           </span>
                         </div>
                         
                         <Button variant="outline" size="sm">
-                          Lire la suite
+                          {t('Lire la suite')}
                         </Button>
                       </div>
                     </CardContent>
@@ -257,19 +260,18 @@ const VisitorNewsPage = () => {
           <CardContent className="p-8 text-center">
             <Newspaper className="h-12 w-12 mx-auto mb-4" />
             <h2 className="text-2xl font-bold mb-3">
-              Restez informé
+              {t('Restez informé')}
             </h2>
             <p className="text-green-100 mb-6 max-w-2xl mx-auto">
-              Abonnez-vous à notre newsletter pour recevoir les dernières actualités 
-              agricoles et innovations directement dans votre boîte mail.
+              {t('Abonnez-vous à notre newsletter pour recevoir les dernières actualités agricoles et innovations directement dans votre boîte mail.')}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
               <Input
-                placeholder="Votre adresse email"
+                placeholder={t('Votre adresse email')}
                 className="bg-white text-gray-900 placeholder-gray-500"
               />
               <Button variant="secondary" className="bg-white text-green-700 hover:bg-gray-100">
-                S'abonner
+                {t("S'abonner")}
               </Button>
             </div>
           </CardContent>

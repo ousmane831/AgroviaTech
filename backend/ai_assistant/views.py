@@ -76,7 +76,8 @@ class ChatbotViewSet(viewsets.ViewSet):
         
         # Générer la réponse du bot
         
-        bot_response = self.generate_response(message, language, request.user)
+        interface_language = request.headers.get('Accept-Language', 'fr').split(',')[0].split('-')[0].lower()
+        bot_response = self.generate_response(message, language, request.user, interface_language)
 
         # Générer l'audio avec le même moteur que le chat vocal.
         audio_url = None
@@ -193,6 +194,7 @@ class ChatbotViewSet(viewsets.ViewSet):
                 'fr': 'français',
             }
             langue_reponse = langues.get(language, language)
+            interface_language = request.headers.get('Accept-Language', 'fr').split(',')[0].split('-')[0].lower()
 
             
             # 5. Orienter les questions selon leur intention.
@@ -242,7 +244,8 @@ class ChatbotViewSet(viewsets.ViewSet):
                 # Récupérer les données vérifiées depuis PostgreSQL.
                 donnees = executer_intention_agricole(
                     intention,
-                    request.user
+                    request.user,
+                    language=interface_language
                 )
 
                 print("=== DONNÉES AGRICOLES ===")
@@ -307,7 +310,7 @@ class ChatbotViewSet(viewsets.ViewSet):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
         
-    def generate_response(self, user_message, language, user):
+    def generate_response(self, user_message, language, user, interface_language='fr'):
         """Générer une réponse en utilisant le même moteur agricole que le chat vocal."""
         langues = {
             'wo': 'wolof',
@@ -354,7 +357,7 @@ class ChatbotViewSet(viewsets.ViewSet):
 
         # 3. Exécuter la requête agricole avec les données Django,
         # comme dans voice_chat().
-        donnees = executer_intention_agricole(intention, user)
+        donnees = executer_intention_agricole(intention, user, language=interface_language)
 
         # 4. Formuler la réponse à partir des résultats obtenus.
         return formuler_reponse(

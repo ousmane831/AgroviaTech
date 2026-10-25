@@ -57,6 +57,7 @@ export const chatbotApi = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
         'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
       },
       body: JSON.stringify(request),
@@ -91,6 +92,7 @@ export const chatbotApi = {
     {
       method: 'POST',
       headers: {
+        'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
         'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
       },
       body: formData,
@@ -114,6 +116,7 @@ export const chatbotApi = {
   async getConversations(): Promise<Conversation[]> {
     const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000/api'}/ai-assistant/conversations/`, {
       headers: {
+        'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
         'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
       },
     });
@@ -129,6 +132,7 @@ export const chatbotApi = {
   async getConversation(id: number): Promise<Conversation> {
     const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000/api'}/ai-assistant/conversations/${id}/`, {
       headers: {
+        'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
         'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
       },
     });
@@ -146,6 +150,7 @@ export const chatbotApi = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Accept-Language': localStorage.getItem('agroviatech-language') === 'en' ? 'en' : 'fr',
         'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
       },
       body: JSON.stringify({ language }),

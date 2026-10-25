@@ -11,12 +11,14 @@ import {
   Tooltip,
 } from 'recharts';
 import { parcelles, recoltes, statistiquesGlobales } from '@/data/mockData';
+import { useI18n } from '@/i18n/I18nProvider';
 
 /**
  * Page des statistiques détaillées
  * Affiche des graphiques et analyses des données agricoles
  */
 const Statistiques = () => {
+  const { t, formatNumber } = useI18n();
   // Données pour le graphique de répartition des surfaces
   const surfaceParCulture = parcelles.reduce((acc, p) => {
     const existing = acc.find((item) => item.name === p.typeCulture);
@@ -62,9 +64,9 @@ const Statistiques = () => {
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-3xl font-bold text-foreground">
-                {statistiquesGlobales.surfaceTotale.toFixed(1)} ha
+                {formatNumber(statistiquesGlobales.surfaceTotale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ha
               </p>
-              <p className="text-sm text-muted-foreground">Surface totale</p>
+              <p className="text-sm text-muted-foreground">{t('Surface totale')}</p>
             </div>
           </CardContent>
         </Card>
@@ -72,9 +74,9 @@ const Statistiques = () => {
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-3xl font-bold text-success">
-                {(statistiquesGlobales.recolteTotale / 1000).toFixed(1)} T
+                {formatNumber(statistiquesGlobales.recolteTotale / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} T
               </p>
-              <p className="text-sm text-muted-foreground">Production totale</p>
+              <p className="text-sm text-muted-foreground">{t('Production totale')}</p>
             </div>
           </CardContent>
         </Card>
@@ -82,14 +84,15 @@ const Statistiques = () => {
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-3xl font-bold text-warning">
-                {(
+                {formatNumber(
                   statistiquesGlobales.recolteTotale /
-                  statistiquesGlobales.surfaceTotale /
-                  1000
-                ).toFixed(2)}{' '}
+                    statistiquesGlobales.surfaceTotale /
+                    1000,
+                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+                )}{' '}
                 T/ha
               </p>
-              <p className="text-sm text-muted-foreground">Rendement moyen</p>
+              <p className="text-sm text-muted-foreground">{t('Rendement moyen')}</p>
             </div>
           </CardContent>
         </Card>
@@ -97,9 +100,9 @@ const Statistiques = () => {
           <CardContent className="pt-6">
             <div className="text-center">
               <p className="text-3xl font-bold text-destructive">
-                {statistiquesGlobales.tauxPerte.toFixed(1)}%
+                {formatNumber(statistiquesGlobales.tauxPerte, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%
               </p>
-              <p className="text-sm text-muted-foreground">Taux de perte</p>
+              <p className="text-sm text-muted-foreground">{t('Taux de perte')}</p>
             </div>
           </CardContent>
         </Card>
@@ -116,8 +119,8 @@ const Statistiques = () => {
         {/* Répartition des surfaces */}
         <Card>
           <CardHeader>
-            <CardTitle>Répartition des surfaces</CardTitle>
-            <CardDescription>Par type de culture (hectares)</CardDescription>
+            <CardTitle>{t('Répartition des surfaces')}</CardTitle>
+            <CardDescription>{t('Par type de culture (hectares)')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
@@ -129,7 +132,7 @@ const Statistiques = () => {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) =>
-                      `${name} (${(percent * 100).toFixed(0)}%)`
+                      `${t(name)} (${formatNumber(percent * 100, { maximumFractionDigits: 0 })}%)`
                     }
                     outerRadius={100}
                     fill="#8884d8"
@@ -143,7 +146,7 @@ const Statistiques = () => {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value: number) => [`${value.toFixed(1)} ha`, 'Surface']}
+                    formatter={(value: number) => [`${formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ha`, t('Surface')]}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--border))',
@@ -160,8 +163,8 @@ const Statistiques = () => {
         {/* Répartition des récoltes */}
         <Card>
           <CardHeader>
-            <CardTitle>Répartition des récoltes</CardTitle>
-            <CardDescription>Par type de culture (kg)</CardDescription>
+            <CardTitle>{t('Répartition des récoltes')}</CardTitle>
+            <CardDescription>{t('Par type de culture (kg)')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
@@ -173,7 +176,7 @@ const Statistiques = () => {
                     cy="50%"
                     labelLine={false}
                     label={({ name, percent }) =>
-                      `${name} (${(percent * 100).toFixed(0)}%)`
+                      `${t(name)} (${formatNumber(percent * 100, { maximumFractionDigits: 0 })}%)`
                     }
                     outerRadius={100}
                     fill="#8884d8"
@@ -188,8 +191,8 @@ const Statistiques = () => {
                   </Pie>
                   <Tooltip
                     formatter={(value: number) => [
-                      `${(value / 1000).toFixed(1)} T`,
-                      'Récolte',
+                      `${formatNumber(value / 1000, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} T`,
+                      t('Récolte'),
                     ]}
                     contentStyle={{
                       backgroundColor: 'hsl(var(--card))',

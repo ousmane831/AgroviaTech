@@ -4,13 +4,17 @@ import { DayPicker } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
+import { enUS, fr } from "date-fns/locale";
+import { useI18n } from "@/i18n/I18nProvider";
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>;
 
-function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
+function Calendar({ className, classNames, showOutsideDays = true, locale, ...props }: CalendarProps) {
+  const { language } = useI18n();
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      locale={locale ?? (language === "fr" ? fr : enUS)}
       className={cn("p-3", className)}
       classNames={{
         months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
