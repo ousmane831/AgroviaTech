@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { X, Mic, Volume2, Send, Square, Play } from 'lucide-react';
+import { X, Mic, Volume2, Send, Square, Play, LogIn, Copy, Check } from 'lucide-react';
 import { chatbotApi } from '@/lib/chatbotApi';
 import { useAuthComplete } from '@/hooks/useAuthComplete';
 import { fetchParcelles } from '@/lib/agricultureApi';
@@ -15,6 +16,10 @@ interface Message {
   timestamp: Date;
   audioUrl?: string;
 }
+
+// Compte de démonstration proposé aux visiteurs non connectés.
+const DEMO_EMAIL = 'agriculteur@agroviatechh.com';
+const DEMO_PASSWORD = 'InnovTech';
 
 const languageNames: Record<Language, string> = {
   wo: 'Wolof',
@@ -150,9 +155,74 @@ function RecordingPanel({ onStop }: { onStop: () => void }) {
   );
 }
 
+/*
+ * Panneau affiché à la place du chat quand l'utilisateur n'est pas connecté :
+ * l'API de l'assistant exige une connexion (IsAuthenticated).
+ */
+function LoginPrompt({ onLogin }: { onLogin: () => void }) {
+  const { t } = useI18n();
+  const [copied, setCopied] = useState<'email' | 'password' | null>(null);
+
+  const copy = async (value: string, field: 'email' | 'password') => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(field);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      // Copie non disponible : l'utilisateur peut recopier à la main.
+    }
+  };
+
+  const credential = (label: string, value: string, field: 'email' | 'password') => (
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-[#e8d9ae] bg-white px-3 py-2">
+      <div className="min-w-0 text-left">
+        <p className="text-[11px] text-[#8a7d52]">{label}</p>
+        <p className="truncate font-mono text-sm text-[#2d3a24]">{value}</p>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={() => copy(value, field)}
+        aria-label={t('Copier')}
+        className="h-8 w-8 flex-shrink-0 text-[#2d562b] hover:bg-[#f3ead0]"
+      >
+        {copied === field ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 overflow-y-auto px-6 py-6 text-center">
+      <MilIcon className="h-20 w-16 opacity-90" />
+      <div>
+        <p className="text-sm font-semibold text-[#2d562b]">
+          {t("Connectez-vous pour utiliser l'assistant")}
+        </p>
+        <p className="mt-1 text-xs text-[#8a7d52]">
+          {t('Utilisez le compte de démonstration suivant :')}
+        </p>
+      </div>
+      <div className="w-full space-y-2">
+        {credential(t('Email'), DEMO_EMAIL, 'email')}
+        {credential(t('Mot de passe'), DEMO_PASSWORD, 'password')}
+      </div>
+      <Button
+        type="button"
+        onClick={onLogin}
+        className="w-full rounded-full bg-[#2d562b] text-[#f6d98a] hover:bg-[#3a6b37]"
+      >
+        <LogIn className="mr-2 h-4 w-4" />
+        {t('Se connecter')}
+      </Button>
+    </div>
+  );
+}
+
 export function ChatbotWidget() {
   const { user } = useAuthComplete();
   const { t, formatDate } = useI18n();
+  const navigate = useNavigate();
 
   const [isOpen, setIsOpen] = useState(false);
   const [language, setLanguage] = useState<Language>('wo');
@@ -629,6 +699,15 @@ const handleSendMessage = async () => {
             </Button>
           </div>
 
+          {!user ? (
+            <LoginPrompt
+              onLogin={() => {
+                setIsOpen(false);
+                navigate('/login');
+              }}
+            />
+          ) : (
+          <>
           {/* Language Selector */}
           <div className="flex gap-1.5 overflow-x-auto px-4 py-2.5">
             {(Object.keys(languageNames) as Language[]).map((lang) => (
@@ -799,6 +878,8 @@ const handleSendMessage = async () => {
               </div>
             )}
           </div>
+          </>
+          )}
         </div>
       )}
     </>
