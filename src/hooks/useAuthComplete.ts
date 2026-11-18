@@ -69,6 +69,11 @@ const fetchJson = async (url: string, options: RequestInit = {}) => {
   return payload;
 };
 
+// Chaque appel du hook a son propre état : cet événement prévient toutes les
+// instances déjà montées (ex. le widget du chatbot) quand le jeton change.
+const AUTH_CHANGED_EVENT = 'auth-changed';
+const notifyAuthChanged = () => window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+
 export const useAuthComplete = () => {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
@@ -112,20 +117,36 @@ export const useAuthComplete = () => {
   }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      setAuthState((prev) => ({ ...prev, isLoading: false }));
-      return;
-    }
+    const syncFromStorage = () => {
+      const token = localStorage.getItem('auth_token');
+      if (!token || !decodeJwtPayload(token)) {
+        if (token) localStorage.removeItem('auth_token');
+        setAuthState({
+          user: null,
+          token: null,
+          isLoading: false,
+          isAuthenticated: false,
+          error: null,
+        });
+        return;
+      }
 
-    const jwt = decodeJwtPayload(token);
-    if (!jwt) {
-      localStorage.removeItem('auth_token');
-      setAuthState((prev) => ({ ...prev, isLoading: false }));
-      return;
-    }
+      void hydrateUserFromToken(token);
+    };
 
-    void hydrateUserFromToken(token);
+    syncFromStorage();
+
+    // Connexion / déconnexion dans cet onglet (événement maison)
+    // ou dans un autre onglet (événement natif "storage").
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === 'auth_token') syncFromStorage();
+    };
+    window.addEventListener(AUTH_CHANGED_EVENT, syncFromStorage);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(AUTH_CHANGED_EVENT, syncFromStorage);
+      window.removeEventListener('storage', onStorage);
+    };
   }, [hydrateUserFromToken]);
 
   useEffect(() => {
@@ -158,6 +179,7 @@ export const useAuthComplete = () => {
       if (!user) throw new Error('Impossible de récupérer le profil utilisateur');
 
       localStorage.setItem('auth_token', accessToken);
+      notifyAuthChanged();
       const redirectPath = ROLE_REDIRECTS[user.role];
 
       if (redirectPath.startsWith('http')) {
@@ -201,6 +223,7 @@ export const useAuthComplete = () => {
       const accessToken = payload.access || payload.token;
       if (accessToken) {
         localStorage.setItem('auth_token', accessToken);
+        notifyAuthChanged();
       }
 
       const user = payload.user ? normalizeUser(payload.user) : await hydrateUserFromToken(accessToken);
@@ -235,6 +258,7 @@ export const useAuthComplete = () => {
 
   const logout = useCallback(() => {
     localStorage.removeItem('auth_token');
+    notifyAuthChanged();
     setAuthState({
       user: null,
       token: null,
