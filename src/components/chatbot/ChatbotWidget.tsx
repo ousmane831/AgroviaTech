@@ -156,80 +156,6 @@ function RecordingPanel({ onStop }: { onStop: () => void }) {
 }
 
 /*
- * APPARENCE : bulle de message vocal (bouton lecture + forme d'onde).
- * Utilisée pour les questions vocales de l'utilisateur et pour les réponses.
- */
-function VoiceBubble({
-  id,
-  timestamp,
-  isPlaying,
-  onToggle,
-  variant,
-}: {
-  id: string;
-  timestamp: Date;
-  isPlaying: boolean;
-  onToggle: () => void;
-  variant: 'user' | 'bot';
-}) {
-  const { t, formatDate } = useI18n();
-
-  // Hauteurs fixes, calculées à partir de l'identifiant du message :
-  // la forme d'onde ne change plus à chaque nouvel affichage.
-  const heights = Array.from({ length: 40 }, (_, i) => {
-    let h = 0;
-    const seed = `${id}-${i}`;
-    for (let k = 0; k < seed.length; k++) h = (h * 31 + seed.charCodeAt(k)) % 997;
-    return 20 + (h % 50);
-  });
-
-  const style =
-    variant === 'user'
-      ? 'rounded-2xl rounded-br-md bg-[#008069]'
-      : 'rounded-lg bg-[#d9a441]';
-
-  return (
-    <div className={`max-w-[280px] px-3 py-2 text-white ${style}`}>
-      <div className="flex items-center gap-2">
-        <Button
-          onClick={onToggle}
-          variant="ghost"
-          size="icon"
-          aria-label={isPlaying ? t('Arrêter') : t('Écouter')}
-          className="h-8 w-8 p-0 text-white hover:bg-white/20 hover:text-white"
-        >
-          {isPlaying ? (
-            <Square className="h-4 w-4 fill-current" />
-          ) : (
-            <Play className="h-4 w-4 fill-current" />
-          )}
-        </Button>
-
-        <div className="flex-1">
-          <div className="flex h-8 items-end gap-0.5">
-            {heights.map((height, i) => (
-              <div
-                key={i}
-                className={`w-0.5 rounded-full transition-all ${
-                  isPlaying ? 'bg-white animate-pulse' : 'bg-white/40'
-                }`}
-                style={{ height: `${height}%`, animationDelay: `${i * 0.05}s` }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-1 flex items-center justify-end gap-2">
-        <span className="text-[10px] opacity-70">
-          {formatDate(timestamp, { hour: '2-digit', minute: '2-digit' })}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/*
  * Panneau affiché à la place du chat quand l'utilisateur n'est pas connecté :
  * l'API de l'assistant exige une connexion (IsAuthenticated).
  */
@@ -522,11 +448,7 @@ const handleSendMessage = async () => {
           return;
         }
 
-        // Lien local vers l'enregistrement : la question s'affiche
-        // comme un message vocal, comme les réponses.
-        const localAudioUrl = URL.createObjectURL(audioBlob);
-
-        await sendVoiceMessage(audioFile, localAudioUrl);
+        await sendVoiceMessage(audioFile);
       };
 
       recorder.onerror = (event) => {
@@ -577,23 +499,9 @@ const handleSendMessage = async () => {
   /*
    * ENVOYER L'AUDIO À DJANGO → SAMA AGRI VOICE
    */
-  const sendVoiceMessage = async (audioFile: File, localAudioUrl: string) => {
+  const sendVoiceMessage = async (audioFile: File) => {
     setIsLoading(true);
-
-    // La question vocale s'affiche tout de suite, sans attendre la réponse.
-    const userMessageId = `voice-user-${Date.now()}`;
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: userMessageId,
-        text: t('Question vocale'),
-        sender: 'user',
-        language,
-        timestamp: new Date(),
-        audioUrl: localAudioUrl,
-      },
-    ]);
-
+  
     try {
       const currentParcelleId = parcelleId || undefined;
 
@@ -613,6 +521,14 @@ const handleSendMessage = async () => {
       console.log('🎤 Réponse chatbot vocal :', response);
       setConversationId(response.conversation_id);
   
+      const userMessage: Message = {
+        id: `voice-user-${Date.now()}`,
+        text: response.question || 'Question vocale',
+        sender: 'user',
+        language,
+        timestamp: new Date(),
+      };
+  
       const botMessage: Message = {
         id: `voice-bot-${Date.now()}`,
         text: response.message,
@@ -621,16 +537,8 @@ const handleSendMessage = async () => {
         timestamp: new Date(),
         audioUrl: response.audio_url || undefined,
       };
-
-      // La transcription est conservée dans le message (non affichée).
-      setMessages((prev) => [
-        ...prev.map((m) =>
-          m.id === userMessageId && response.question
-            ? { ...m, text: response.question }
-            : m
-        ),
-        botMessage,
-      ]);
+  
+      setMessages((prev) => [...prev, userMessage, botMessage]);
 
       if (response.audio_url) {
         await playAudio(response.audio_url, botMessage.id);
@@ -687,30 +595,6 @@ const handleSendMessage = async () => {
       console.error('Erreur lecture audio:', error);
       setIsSpeaking(false);
       setPlayingMessageId(null);
-    }
-  };
-
-  const stopAudio = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current = null;
-    }
-    setIsSpeaking(false);
-    setPlayingMessageId(null);
-  };
-
-  /*
-   * Bouton lecture d'une bulle vocale : lance ou arrête l'audio.
-   */
-  const toggleMessageAudio = (message: Message) => {
-    if (playingMessageId === message.id) {
-      stopAudio();
-      return;
-    }
-    if (message.audioUrl) {
-      playAudio(message.audioUrl, message.id);
-    } else {
-      handleVoiceOutput(message.text);
     }
   };
 
@@ -864,15 +748,7 @@ const handleSendMessage = async () => {
                     : 'justify-start'
                 }`}
               >
-                {message.sender === 'user' && message.audioUrl ? (
-                  <VoiceBubble
-                    id={message.id}
-                    timestamp={message.timestamp}
-                    isPlaying={playingMessageId === message.id}
-                    onToggle={() => toggleMessageAudio(message)}
-                    variant="user"
-                  />
-                ) : message.sender === 'user' ? (
+                {message.sender === 'user' ? (
                   <div className="max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-md bg-[#008069] text-white">
                     <p className="text-sm leading-relaxed">{message.text}</p>
                     <div className="mt-1 flex items-center justify-end gap-2">
@@ -885,13 +761,56 @@ const handleSendMessage = async () => {
                     </div>
                   </div>
                 ) : (
-                  <VoiceBubble
-                    id={message.id}
-                    timestamp={message.timestamp}
-                    isPlaying={playingMessageId === message.id}
-                    onToggle={() => toggleMessageAudio(message)}
-                    variant="bot"
-                  />
+                  <div className="max-w-[280px] px-3 py-2 rounded-lg bg-[#d9a441] text-white">
+                    <div className="flex items-center gap-2">
+                      <Button
+                        onClick={() => {
+                          if (message.audioUrl) {
+                            playAudio(message.audioUrl, message.id);
+                          } else {
+                            handleVoiceOutput(message.text);
+                          }
+                        }}
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 p-0 text-white hover:bg-white/20"
+                      >
+                        {playingMessageId === message.id ? (
+                          <Square className="h-4 w-4 fill-current" />
+                        ) : (
+                          <Play className="h-4 w-4 fill-current" />
+                        )}
+                      </Button>
+
+                      <div className="flex-1">
+                        <div className="flex items-end gap-0.5 h-8">
+                          {Array.from({ length: 40 }).map((_, i) => (
+                            <div
+                              key={i}
+                              className={`w-0.5 rounded-full transition-all ${
+                                playingMessageId === message.id
+                                  ? 'bg-white animate-pulse'
+                                  : 'bg-white/40'
+                              }`}
+                              style={{
+                                height: `${20 + Math.random() * 50}%`,
+                                animationDelay: `${i * 0.05}s`,
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-1 flex items-center justify-end gap-2">
+                      <span className="text-[10px] opacity-70">
+                        {formatDate(message.timestamp, {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                  </div>
                 )}
               </div>
             ))}
