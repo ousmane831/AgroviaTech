@@ -40,6 +40,35 @@ class IntentionAgricole(BaseModel):
     )
 
 
+INTENTIONS_CONNUES = {
+    "vente", "recolte", "production", "irrigation", "sol",
+    "comparaison_ventes", "comparaison_recoltes", "culture", "inconnue",
+}
+
+# Les réponses sont lues à voix haute par la synthèse vocale (Kiriku TTS).
+REGLES_ORAL = """
+Règles pour une réponse ÉCOUTÉE (elle sera lue à voix haute) :
+- 3 phrases courtes au maximum.
+- Pas de liste, pas de puces, pas de titres, pas de Markdown.
+- N'écris jamais une date technique (2024-06-30T23:00:00+00:00) :
+  dis la date simplement, par exemple "30 juin 2024".
+- Ne mentionne jamais Django, PostgreSQL, la base de données,
+  "les données fournies" ni le fonctionnement du système.
+"""
+
+
+def normaliser_intention(intention: "IntentionAgricole") -> "IntentionAgricole":
+    """Gemini répond parfois "inconnu" ou une valeur hors liste : on la ramène à "inconnue"."""
+    intent = (intention.intent or "").strip().lower()
+    if intent == "inconnu":
+        intent = "inconnue"
+    if intent not in INTENTIONS_CONNUES:
+        print(f"⚠️ Intention inattendue de Gemini : {intention.intent!r} -> inconnue")
+        intent = "inconnue"
+    intention.intent = intent
+    return intention
+
+
 def obtenir_client_gemini():
     api_key = os.getenv("GEMINI_API_KEY")
 
@@ -53,9 +82,7 @@ def obtenir_client_gemini():
 
 
 def analyser_intention(question: str) -> IntentionAgricole:
-    """Analyse l'intention avec Gemini, puis utilise un fallback local si le quota est atteint."""
-
-    client = obtenir_client_gemini()
+    """Analyse l'intention avec Gemini. En cas de panne (quelle qu'elle soit), utilise l'analyse locale."""
 
     prompt = f"""
 Tu es le moteur de compréhension d'un assistant agricole.
@@ -78,6 +105,7 @@ Question :
 """
 
     try:
+        client = obtenir_client_gemini()
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=prompt,
@@ -86,30 +114,18 @@ Question :
                 "response_schema": IntentionAgricole,
             },
         )
-        return IntentionAgricole.model_validate_json(response.text)
-
-    
-    except errors.ClientError as exc:
-        code = getattr(exc, "code", None)
-
-        if code in (429, 500, 502, 503, 504):
-            print(
-                f"⚠️ Gemini indisponible pendant l'analyse "
-                f"(code {code}) : utilisation du fallback local."
-            )
-            return analyser_intention_secours(question)
-
-        raise
-
-    except errors.ServerError as exc:
-        code = getattr(exc, "code", None)
-
-        print(
-            f"⚠️ Erreur serveur Gemini pendant l'analyse "
-            f"(code {code}) : utilisation du fallback local."
+        return normaliser_intention(
+            IntentionAgricole.model_validate_json(response.text)
         )
 
-        return analyser_intention_secours(question)
+    except Exception as exc:
+        # Quota, panne Google, clé absente ou invalide, réseau, réponse illisible :
+        # le chat doit continuer à répondre.
+        print(
+            f"⚠️ Gemini indisponible pendant l'analyse "
+            f"({type(exc).__name__}: {exc}) : utilisation du fallback local."
+        )
+        return normaliser_intention(analyser_intention_secours(question))
 
 
 
@@ -284,8 +300,6 @@ def formuler_reponse(
     En cas d'indisponibilité, utilise une réponse de secours.
     """
 
-    client = obtenir_client_gemini()
-
     prompt = f"""
 Tu es l'assistant agricole intelligent d'AgroViaTech.
 
@@ -317,7 +331,14 @@ Règles STRICTES :
 - N'écris pas les nombres en français dans une réponse en wolof.
 - Conserve exactement les identifiants de parcelles et les unités.
 - Si tu ne connais pas la formulation wolof d'un nombre, conserve les chiffres plutôt que d'inventer une prononciation.
+{REGLES_ORAL}
 """
+
+    try:
+        client = obtenir_client_gemini()
+    except Exception as exc:
+        print(f"⚠️ Gemini non configuré ({exc}) : utilisation du fallback local.")
+        return formuler_reponse_secours(question, langue, donnees)
 
     # Trois tentatives au maximum.
     for tentative in range(3):
@@ -343,7 +364,9 @@ Règles STRICTES :
             )
 
             if code not in (429, 500, 502, 503, 504):
-                raise
+                # Erreur définitive (clé invalide, requête refusée...) :
+                # inutile de réessayer, on passe directement au secours.
+                break
 
         except errors.ServerError as exc:
             code = getattr(exc, "code", None)
@@ -351,6 +374,13 @@ Règles STRICTES :
             print(
                 f"⚠️ Erreur serveur Gemini : "
                 f"code={code}, tentative={tentative + 1}/3"
+            )
+
+        except Exception as exc:
+            # Réseau coupé, délai dépassé... : on réessaie puis on passe au secours.
+            print(
+                f"⚠️ Erreur Gemini pendant la formulation : "
+                f"{type(exc).__name__}: {exc}, tentative={tentative + 1}/3"
             )
 
         # Attendre uniquement si une autre tentative est prévue.
@@ -609,7 +639,7 @@ Consignes :
   informations fournies sont insuffisantes.
 - Réponds dans la langue demandée par l'utilisateur.
   Si la question est en wolof, réponds en wolof simple.
-
+{REGLES_ORAL}
 """
 
         response = client.models.generate_content(
