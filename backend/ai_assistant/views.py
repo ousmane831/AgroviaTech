@@ -325,7 +325,9 @@ class ChatbotViewSet(viewsets.ViewSet):
 
         # 2. Si la question est conversationnelle, chercher une FAQ pertinente,
         # puis utiliser le moteur conversationnel.
-        if intention.intent == 'inconnue':
+        # Même règle que voice_chat() : "culture" (conseil général) n'a pas
+        # de données de parcelle à chercher, c'est une question de conseil.
+        if intention.intent in ('inconnue', 'culture'):
             message_lower = user_message.lower().strip()
 
             best_match = None
