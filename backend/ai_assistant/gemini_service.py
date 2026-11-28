@@ -575,7 +575,12 @@ def repondre_conversation(
 
 
 
-    if any(mot in texte for mot in salutations):
+    # Réponse toute faite seulement si le message n'est QU'UNE salutation
+    # ("salaam", "nanga def", "merci"). "Salaam aleekum, ñaata laay jaay ?"
+    # contient une vraie question : elle doit partir à Gemini.
+    seulement_salutation = len(texte.split()) <= 4
+
+    if seulement_salutation and any(mot in texte for mot in salutations):
         if langue == "wolof":
             return (
                 "Salaam! Maa ngi fi. "
