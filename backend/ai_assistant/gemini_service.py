@@ -54,7 +54,20 @@ Règles pour une réponse ÉCOUTÉE (elle sera lue à voix haute) :
   dis la date simplement, par exemple "30 juin 2024".
 - Ne mentionne jamais Django, PostgreSQL, la base de données,
   "les données fournies" ni le fonctionnement du système.
+- Écris les unités en toutes lettres : "kilogrammes" (jamais "kg"),
+  "mètres cubes" (jamais "m3"), "pour cent" (jamais "%").
 """
+
+
+def nettoyer_nombres(valeur):
+    """10474.0 -> 10474, pour que la voix ne lise pas "point zéro". S'applique aux dict et listes."""
+    if isinstance(valeur, float) and valeur.is_integer():
+        return int(valeur)
+    if isinstance(valeur, dict):
+        return {cle: nettoyer_nombres(v) for cle, v in valeur.items()}
+    if isinstance(valeur, list):
+        return [nettoyer_nombres(v) for v in valeur]
+    return valeur
 
 
 def normaliser_intention(intention: "IntentionAgricole") -> "IntentionAgricole":
@@ -299,6 +312,8 @@ def formuler_reponse(
     Gemini ne doit utiliser que les données fournies.
     En cas d'indisponibilité, utilise une réponse de secours.
     """
+
+    donnees = nettoyer_nombres(donnees)
 
     prompt = f"""
 Tu es l'assistant agricole intelligent d'AgroViaTech.
